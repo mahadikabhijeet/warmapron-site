@@ -2387,3 +2387,11 @@ small {
   .hero__inner--split { grid-template-columns: 1.1fr .9fr; }
   .hero--cake { padding: 3rem 1.5rem 2rem; }
 }
+
+/* Christmas / New Year mood */
+.hero--cake { background-image: radial-gradient(ellipse 60% 50% at 85% 20%, rgba(196,40,52,.07), transparent 70%), radial-gradient(ellipse 60% 50% at 10% 90%, rgba(31,138,76,.09), transparent 70%), linear-gradient(125deg,#FFFFFF 0%,#EEF4EE 45%,#FFFFFF 100%); border-bottom: 3px solid #B3262F; }
+.hero__season { display:inline-block; margin:0 0 .8rem; padding:.3rem .8rem; border-radius:999px; background:#B3262F; color:#fff; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; }
+.snow { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:2; }
+.snow__flake { position:absolute; top:-24px; color:#6f93ad; text-shadow:0 0 3px #fff; animation-name:snowfall; animation-timing-function:linear; animation-iteration-count:infinite; }
+@keyframes snowfall { 0%{transform:translate3d(0,-20px,0) rotate(0)} 50%{transform:translate3d(18px,50vh,0) rotate(180deg)} 100%{transform:translate3d(-12px,105vh,0) rotate(360deg)} }
+@media (prefers-reduced-motion: reduce){ .snow{display:none} }

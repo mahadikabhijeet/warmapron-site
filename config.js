@@ -129,6 +129,16 @@ const CONFIG = {
   catalog: {
     ready48h: [
       {
+        name: "Christmas Drip Cake",
+        season: true,
+        priceLabel: "From ₹500",
+        photo: "images/christmas-drip.jpg",
+        defaultFlavour: "Chocolate Truffle",
+        extraViews: [
+          { label: "Side view", photo: "images/christmas-drip-side.jpg" },
+        ],
+      },
+      {
         name: "Pineapple Cake",
         priceLabel: "From ₹500",
         photo: "images/pineapple.jpg",
@@ -136,15 +146,6 @@ const CONFIG = {
         extraViews: [
           { label: "Top view",  photo: "images/pineapple-top.jpg"  },
           { label: "Side view", photo: "images/pineapple-side.jpg" },
-        ],
-      },
-      {
-        name: "Christmas Drip Cake",
-        priceLabel: "From ₹500",
-        photo: "images/christmas-drip.jpg",
-        defaultFlavour: "Chocolate Truffle",
-        extraViews: [
-          { label: "Side view", photo: "images/christmas-drip-side.jpg" },
         ],
       },
       {

@@ -757,17 +757,18 @@
     if (selectorWrap) {
       selectorWrap.innerHTML = "";
       function tierOf(cake) {
+        if (cake.season) return "season";
         var fl = (CONFIG.flavours || []).filter(function (f) { return f.name === cake.defaultFlavour; })[0];
         return fl && fl.tier === "premium" ? "premium" : "simple";
       }
       var groupEls = {};
-      ["premium", "simple"].forEach(function (t) {
+      ["season", "premium", "simple"].forEach(function (t) {
         var g = document.createElement("div");
         g.className = "cake-selector__group";
         g.setAttribute("role", "group");
         var lab = document.createElement("span");
         lab.className = "cake-selector__grouplabel";
-        lab.textContent = t === "premium" ? "Premium cakes" : "Simple cakes";
+        lab.textContent = t === "season" ? "Christmas & New Year" : (t === "premium" ? "Premium cakes" : "Simple cakes");
         g.appendChild(lab);
         groupEls[t] = g;
       });
@@ -818,7 +819,7 @@
 
         groupEls[tierOf(cake)].appendChild(chip);
       });
-      ["premium", "simple"].forEach(function (t) {
+      ["season", "premium", "simple"].forEach(function (t) {
         if (groupEls[t].children.length > 1) selectorWrap.appendChild(groupEls[t]);
       });
     }
@@ -1872,3 +1873,27 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }, 0);
 });
+
+
+/* Seasonal snowfall (decorative; off for reduced-motion) */
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var hero = document.querySelector(".hero--cake");
+  if (!hero) return;
+  var layer = document.createElement("div");
+  layer.className = "snow";
+  layer.setAttribute("aria-hidden", "true");
+  var n = window.innerWidth < 600 ? 22 : 42;
+  for (var i = 0; i < n; i++) {
+    var f = document.createElement("span");
+    f.className = "snow__flake";
+    f.textContent = i % 3 === 0 ? "\u2744" : "\u2022";
+    f.style.left = (Math.random() * 100) + "%";
+    f.style.fontSize = (8 + Math.random() * 14) + "px";
+    f.style.animationDuration = (7 + Math.random() * 9) + "s";
+    f.style.animationDelay = (-Math.random() * 12) + "s";
+    f.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+    layer.appendChild(f);
+  }
+  hero.appendChild(layer);
+})();
