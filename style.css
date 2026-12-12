@@ -2407,3 +2407,6 @@ small {
 .premium-chip:hover, .premium-chip:focus-visible { border-color:#1F8A4C; background:#E7F5EC; color:inherit; }
 
 .announcement-bar--band { font-size:.9rem; padding:.8rem 1rem; }
+
+.made-to-order-note{margin:.75rem 0 0;padding:.8rem 1rem;border-radius:10px;background:#FFF4E5;border:1px solid #E9C58A;font-size:.92rem}
+.made-to-order-note[hidden]{display:none}

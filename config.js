@@ -70,7 +70,7 @@ const CONFIG = {
     { name: "Mango",                         tier: "simple"    },
     { name: "Mix Fruit",                     tier: "simple"    },
     { name: "Butter Scotch",                 tier: "simple"    },
-    { name: "Black Forest",                  tier: "simple"    },
+    { name: "Black Forest", tier: "simple",                  tier: "simple"    },
     { name: "White Forest",                  tier: "simple"    },
     // Premium tier
     { name: "Chocolate Truffle",             tier: "premium"   },
@@ -129,7 +129,7 @@ const CONFIG = {
   catalog: {
     ready48h: [
       {
-        name: "Christmas Drip Cake",
+        name: "Christmas Drip Cake", tier: "premium",
         season: true,
         priceLabel: "From ₹500",
         photo: "images/christmas-drip.jpg",
@@ -139,7 +139,7 @@ const CONFIG = {
         ],
       },
       {
-        name: "Pink Bow Cake",
+        name: "Pink Bow Cake", tier: "premium",
         season: true,
         priceLabel: "From ₹500",
         photo: "images/pink-bow.jpg",
@@ -149,7 +149,7 @@ const CONFIG = {
         ],
       },
       {
-        name: "Pineapple Cake",
+        name: "Pineapple Cake", tier: "simple",
         priceLabel: "From ₹500",
         photo: "images/pineapple.jpg",
         defaultFlavour: "Pineapple",
@@ -159,14 +159,14 @@ const CONFIG = {
         ],
       },
       {
-        name: "Pink Rosette Cake",
+        name: "Pink Rosette Cake", tier: "premium",
         priceLabel: "From ₹500",
         photo: "images/pink-rosette.jpg",
         defaultFlavour: "Strawberry",
         extraViews: [],
       },
       {
-        name: "Orange Rose Cake",
+        name: "Orange Rose Cake", tier: "premium",
         priceLabel: "From ₹500",
         photo: "images/orange-roses.jpg",
         defaultFlavour: "Mango",
@@ -175,14 +175,14 @@ const CONFIG = {
     ],
     // Specials — two-tier and themed cakes. No price label; enquiry only.
     specials: [
-      { name: "BLACKPINK Tall Cake", photo: "images/blackpink-tall-cake.jpg" },
-      { name: "Red Drip Two-Tier", photo: "images/red-drip-two-tier.jpg" },
-      { name: "Chocolate Truffle Roses", photo: "images/chocolate-truffle-roses.jpg" },
-      { name: "Strawberry Glaze", photo: "images/strawberry-glaze.jpg" },
+      { name: "BLACKPINK Tall Cake", tier: "custom", photo: "images/blackpink-tall-cake.jpg" },
+      { name: "Red Drip Two-Tier", tier: "custom", photo: "images/red-drip-two-tier.jpg" },
+      { name: "Chocolate Truffle Roses", tier: "premium", photo: "images/chocolate-truffle-roses.jpg" },
+      { name: "Strawberry Glaze", tier: "simple", photo: "images/strawberry-glaze.jpg" },
       { name: "Black Forest", photo: "images/black-forest.jpg" },
-      { name: "Mirror Glaze", photo: "images/mirror-glaze.jpg" },
-      { name: "Cocoa Cream", photo: "images/cocoa-cream.jpg" },
-      { name: "Themed Two-Tier Cake", photo: "images/special-two-tier-themed.jpg" },
+      { name: "Mirror Glaze", tier: "simple", photo: "images/mirror-glaze.jpg" },
+      { name: "Cocoa Cream", tier: "premium", photo: "images/cocoa-cream.jpg" },
+      { name: "Themed Two-Tier Cake", tier: "custom", photo: "images/special-two-tier-themed.jpg" },
     ],
     custom5day: [
       { name: "TODO Custom Cake 1", priceLabel: "From ₹ TODO", photo: null }, // TODO

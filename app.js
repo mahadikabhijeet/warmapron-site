@@ -422,13 +422,38 @@
     return null;
   }
 
-  function lookupPriceDetails(servings, flavour) {
+  /* Design tier: 'simple' (plain cake, a few flowers / edge piping), 'premium', or 'custom' (made to order). */
+  function findDesign(name) {
+    var all = (CONFIG.catalog.ready48h || []).concat(CONFIG.catalog.specials || []);
+    for (var i = 0; i < all.length; i++) if (all[i].name === name) return all[i];
+    return null;
+  }
+
+  function currentDesignName() {
+    var el = document.getElementById("design-selected");
+    return el ? el.value : "";
+  }
+
+  function hasExtras() {
+    var idea = document.getElementById("design-idea");
+    var link = document.getElementById("ref-link");
+    var file = document.getElementById("ref-image");
+    return !!((idea && idea.value.trim()) || (link && link.value.trim()) || (file && file.files && file.files.length));
+  }
+
+  function lookupPriceDetails(servings, flavour, designName) {
+    var design = findDesign(designName === undefined ? currentDesignName() : designName);
+    var dTier = design ? design.tier : null;
+    if (dTier === "custom") {
+      return { price: null, marketPrice: null, discountPct: 0, tier: "custom", weight: getSizeWeight(servings) };
+    }
     if (!servings || !flavour) {
       return { price: null, marketPrice: null, discountPct: 0, tier: getFlavourTier(flavour), weight: getSizeWeight(servings) };
     }
 
     var tier = getFlavourTier(flavour);
     var weight = getSizeWeight(servings);
+    if (tier === "simple" && dTier === "premium") tier = "premium";
 
     if (tier === null || tier === "enquiry") {
       return { price: null, marketPrice: null, discountPct: 0, tier: tier, weight: weight };
@@ -557,6 +582,9 @@
   }
 
   function buildPriceHtml(details, suffixText) {
+    if (details.tier === "custom") {
+      return '<span class="price-enquiry">Made to order · price confirmed on WhatsApp</span>';
+    }
     if (!details || details.price === null) {
       return '<span class="price-enquiry">We will confirm the price on WhatsApp</span>';
     }
@@ -701,7 +729,7 @@
       if (!priceEl) return;
       var sizeVal = sizeSelect ? sizeSelect.value : "";
       var flavourVal = flavourSelect ? flavourSelect.value : "";
-      var details = lookupPriceDetails(sizeVal, flavourVal);
+      var details = lookupPriceDetails(sizeVal, flavourVal, activeCake ? activeCake.name : "");
       var suffix = "";
       if (details.weight === "half") suffix = "1/2 kg";
       else if (details.weight === "full") suffix = "1 kg";
@@ -755,8 +783,7 @@
       selectorWrap.innerHTML = "";
       function tierOf(cake) {
         if (cake.season) return "season";
-        var fl = (CONFIG.flavours || []).filter(function (f) { return f.name === cake.defaultFlavour; })[0];
-        return fl && fl.tier === "premium" ? "premium" : "simple";
+        return cake.tier === "premium" ? "premium" : "simple";
       }
       var groupEls = {};
       ["season", "premium", "simple"].forEach(function (t) {
@@ -999,10 +1026,14 @@
 
       // Only show a price label when explicitly provided (simple-tier items have 'From ₹500';
       // specials and enquiry-only items have no priceLabel and get no price line at all).
-      if (item.priceLabel) {
+      var label = item.tier === "custom" ? "Made to order"
+        : item.tier === "premium" ? "From " + formatInr(getOurTierPrice("premium", "half"))
+        : item.tier === "simple" ? "From " + formatInr(getOurTierPrice("simple", "half"))
+        : item.priceLabel;
+      if (label) {
         const priceP = document.createElement("p");
         priceP.className = "product-card__price";
-        priceP.textContent = item.priceLabel;
+        priceP.textContent = label;
         card.appendChild(priceP);
       }
 
@@ -1089,6 +1120,13 @@
       card.setAttribute("tabindex", "0");
 
       if (hiddenInput) hiddenInput.value = item.name;
+
+      var custom = item.tier === "custom";
+      var note = document.getElementById("made-to-order-note");
+      if (note) note.hidden = !custom;
+      var ideaLabel = document.querySelector('label[for="design-idea"]');
+      if (ideaLabel) ideaLabel.textContent = custom ? "Theme, name, age, colours and toppers" : "What should we change? (colours, flowers, text, size, theme)";
+      document.dispatchEvent(new CustomEvent("design-changed"));
 
       // Show preview panel
       if (preview) {
@@ -1198,6 +1236,12 @@
     populateFlavourSelect(flavourSelect);
     populateSizeSelect(servingsSelect);
 
+    document.addEventListener("design-changed", function () { updateLiveEstimate(); });
+    ["design-idea", "ref-link", "ref-image"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener(id === "ref-image" ? "change" : "input", function () { updateLiveEstimate(); });
+    });
+
     function updateLiveEstimate() {
       if (!estimateBody) return;
       var sVal = servingsSelect ? servingsSelect.value : "";
@@ -1211,6 +1255,14 @@
 
       var tier = getFlavourTier(fVal);
       var weight = getSizeWeight(sVal);
+      var design = findDesign(currentDesignName());
+
+      if (design && design.tier === "custom") {
+        estimateBody.innerHTML =
+          '<p class="estimate-box__enquiry"><strong>Made to order.</strong> We confirm the price and date on WhatsApp. No payment until then.</p>';
+        return;
+      }
+      if (design && design.tier === "premium" && tier === "simple") tier = "premium";
 
       // Enquiry / bigger-or-tiered
       if (
@@ -1245,6 +1297,12 @@
       if (details.price === null) {
         estimateBody.innerHTML =
           '<p class="estimate-box__enquiry">We will confirm the price on WhatsApp.</p>';
+        return;
+      }
+
+      if (hasExtras()) {
+        estimateBody.innerHTML =
+          '<p class="estimate-box__enquiry"><strong>Custom cake: from ' + formatInr(details.price) + '.</strong> Extra toppers and changes are charged. We confirm the final price on WhatsApp.</p>';
         return;
       }
 
@@ -1527,7 +1585,10 @@
 
     setOrderStep(3);
 
-    var details = lookupPriceDetails(data.servings, data.flavour);
+    var details = lookupPriceDetails(data.servings, data.flavour, data.design);
+    if (hasExtras() && details.price !== null) {
+      details = { price: null, marketPrice: null, discountPct: 0, tier: "custom", weight: details.weight };
+    }
     var price = details.price;
     var advPct = CONFIG.prices && CONFIG.prices.advancePercent ? CONFIG.prices.advancePercent : 50;
     var advanceAmt = price !== null ? ceilTo10(price * advPct / 100) : null;
