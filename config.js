@@ -229,7 +229,7 @@ const CONFIG = {
   upiName: "Warm Apron",               // display name shown in UPI deep link / QR
 
   // ── Analytics — IDs only; never secret keys ───────────────────────────────
-  clarityProjectId: "TODO_CLARITY_ID",  // TODO: get from clarity.microsoft.com
+  clarityProjectId: "zrzftceh4i",
   ga4MeasurementId: "G-EKZ27WRJFD",
 
   // ── Google Apps Script web app URL (order form receiver) ──────────────────
