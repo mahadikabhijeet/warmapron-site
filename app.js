@@ -365,121 +365,633 @@
     });
   }
 
-  /* ── Featured cake block (Home) ─────────────────────────── */
+  /* ── Pricing & discount helpers ─────────────────────────── */
+
+  function formatInr(amount) {
+    return "₹" + Number(amount).toLocaleString("en-IN");
+  }
+
+  function computeDiscountPercent(marketPrice, ourPrice) {
+    if (!marketPrice || !ourPrice || marketPrice <= ourPrice) return 0;
+    return Math.round(((marketPrice - ourPrice) / marketPrice) * 100);
+  }
+
+  function getMarketPrice(tier, weight) {
+    if (!CONFIG.prices || !CONFIG.prices.market) return null;
+    var tierMarket = CONFIG.prices.market[tier];
+    if (!tierMarket) return null;
+    return typeof tierMarket[weight] === "number" ? tierMarket[weight] : null;
+  }
+
+  function getOurTierPrice(tier, weight) {
+    if (CONFIG.prices && Array.isArray(CONFIG.prices.tiers)) {
+      for (var i = 0; i < CONFIG.prices.tiers.length; i++) {
+        var t = CONFIG.prices.tiers[i];
+        if (t.tier === tier && (t.weight === weight || t.weight === "fixed")) {
+          return t.price;
+        }
+      }
+    }
+    if (tier === "cheesecake") return 1400;
+    if (tier === "simple") return weight === "half" ? 500 : (weight === "full" ? 1000 : null);
+    if (tier === "premium") return weight === "half" ? 650 : (weight === "full" ? 1300 : null);
+    return null;
+  }
+
+  function getFlavourTier(flavourName) {
+    if (!flavourName || !CONFIG.flavours) return null;
+    for (var fi = 0; fi < CONFIG.flavours.length; fi++) {
+      var entry = CONFIG.flavours[fi];
+      var entryName = (typeof entry === "object") ? entry.name : entry;
+      if (entryName === flavourName) {
+        return (typeof entry === "object") ? entry.tier : null;
+      }
+    }
+    return null;
+  }
+
+  function getSizeWeight(servings) {
+    if (!servings) return null;
+    var sLower = servings.toLowerCase();
+    if (sLower.indexOf("bigger") !== -1 || sLower.indexOf("tiered") !== -1 || sLower.indexOf("ask") !== -1) {
+      return null;
+    }
+    if (sLower.indexOf("1/2") !== -1 || sLower.indexOf("0.5") !== -1) return "half";
+    if (sLower.indexOf("1 kg") !== -1 || sLower.indexOf("1kg") !== -1 || /^1 kg/.test(sLower)) return "full";
+    if (sLower.indexOf("cheesecake") !== -1 || sLower.indexOf("6 inch") !== -1) return "fixed";
+    return null;
+  }
+
+  function lookupPriceDetails(servings, flavour) {
+    if (!servings || !flavour) {
+      return { price: null, marketPrice: null, discountPct: 0, tier: getFlavourTier(flavour), weight: getSizeWeight(servings) };
+    }
+
+    var tier = getFlavourTier(flavour);
+    var weight = getSizeWeight(servings);
+
+    if (tier === null || tier === "enquiry") {
+      return { price: null, marketPrice: null, discountPct: 0, tier: tier, weight: weight };
+    }
+
+    if (tier === "cheesecake") {
+      var ccPrice = getOurTierPrice("cheesecake", "fixed");
+      return { price: ccPrice, marketPrice: null, discountPct: 0, tier: tier, weight: "fixed" };
+    }
+
+    if (!weight || weight === "fixed") {
+      return { price: null, marketPrice: null, discountPct: 0, tier: tier, weight: weight };
+    }
+
+    var price = getOurTierPrice(tier, weight);
+    var marketPrice = getMarketPrice(tier, weight);
+    var discountPct = computeDiscountPercent(marketPrice, price);
+    return { price: price, marketPrice: marketPrice, discountPct: discountPct, tier: tier, weight: weight };
+  }
+
+  function formatSizeOptionLabel(rawOption) {
+    var lower = rawOption.toLowerCase();
+    if (lower.indexOf("premium") === -1) return rawOption;
+
+    var weight = getSizeWeight(rawOption);
+    if (weight !== "half" && weight !== "full") return rawOption;
+
+    var ours = getOurTierPrice("premium", weight);
+    var market = getMarketPrice("premium", weight);
+    var pct = computeDiscountPercent(market, ours);
+    if (!market || !pct) return rawOption;
+
+    return rawOption + " (usual Pune price " + formatInr(market) + " · " + pct + "% OFF)";
+  }
+
+  function populateSizeSelect(sizeSelect) {
+    if (!sizeSelect || !CONFIG.servingOptions) return;
+    CONFIG.servingOptions.forEach(function (s) {
+      const opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = formatSizeOptionLabel(s);
+      sizeSelect.appendChild(opt);
+    });
+  }
+
+  function populateFlavourSelect(flavourSelect) {
+    if (!flavourSelect || !CONFIG.flavours || !CONFIG.flavours.length) return;
+
+    var sHalf = getOurTierPrice("simple", "half") || 500;
+    var sFull = getOurTierPrice("simple", "full") || 1000;
+    var pHalf = getOurTierPrice("premium", "half") || 650;
+    var pFull = getOurTierPrice("premium", "full") || 1300;
+    var pHalfMkt = getMarketPrice("premium", "half");
+    var pFullMkt = getMarketPrice("premium", "full");
+    var pPct = computeDiscountPercent(pHalfMkt, pHalf);
+    var ccPrice = getOurTierPrice("cheesecake", "fixed") || 1400;
+
+    const simpleGroup = document.createElement("optgroup");
+    simpleGroup.label = "Simple flavours (½ kg " + formatInr(sHalf) + " / 1 kg " + formatInr(sFull) + ")";
+
+    const premiumGroup = document.createElement("optgroup");
+    if (pHalfMkt && pFullMkt && pPct > 0) {
+      premiumGroup.label =
+        "Premium flavours (½ kg " + formatInr(pHalf) + ", usual Pune price " + formatInr(pHalfMkt) +
+        " · 1 kg " + formatInr(pFull) + ", usual Pune price " + formatInr(pFullMkt) + " · " + pPct + "% OFF)";
+    } else {
+      premiumGroup.label = "Premium flavours (½ kg " + formatInr(pHalf) + " / 1 kg " + formatInr(pFull) + ")";
+    }
+
+    const cheesecakeGroup = document.createElement("optgroup");
+    cheesecakeGroup.label = "Cheesecake (6 inch " + formatInr(ccPrice) + ")";
+
+    const enquiryGroup = document.createElement("optgroup");
+    enquiryGroup.label = "Price on enquiry";
+
+    CONFIG.flavours.forEach(function (f) {
+      var name = (typeof f === "object") ? f.name : f;
+      var tier = (typeof f === "object") ? f.tier : null;
+
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+
+      if (tier === "simple") {
+        simpleGroup.appendChild(opt);
+      } else if (tier === "premium") {
+        premiumGroup.appendChild(opt);
+      } else if (tier === "cheesecake") {
+        cheesecakeGroup.appendChild(opt);
+      } else {
+        enquiryGroup.appendChild(opt);
+      }
+    });
+
+    if (simpleGroup.children.length)     flavourSelect.appendChild(simpleGroup);
+    if (premiumGroup.children.length)    flavourSelect.appendChild(premiumGroup);
+    if (cheesecakeGroup.children.length) flavourSelect.appendChild(cheesecakeGroup);
+    if (enquiryGroup.children.length)    flavourSelect.appendChild(enquiryGroup);
+  }
+
+  function syncSizeToFlavourTier(flavourSelect, sizeSelect) {
+    if (!flavourSelect || !sizeSelect) return;
+    var tier = getFlavourTier(flavourSelect.value);
+
+    if (tier === "cheesecake") {
+      for (var ci = 0; ci < sizeSelect.options.length; ci++) {
+        if (sizeSelect.options[ci].value.toLowerCase().indexOf("cheesecake") !== -1) {
+          sizeSelect.selectedIndex = ci;
+          break;
+        }
+      }
+      return;
+    }
+
+    if (tier !== "simple" && tier !== "premium") return;
+
+    var curWeight = getSizeWeight(sizeSelect.value);
+    if (curWeight !== "half" && curWeight !== "full") return;
+
+    for (var si = 0; si < sizeSelect.options.length; si++) {
+      var val = sizeSelect.options[si].value;
+      if (getSizeWeight(val) === curWeight && val.toLowerCase().indexOf(tier) !== -1) {
+        sizeSelect.selectedIndex = si;
+        break;
+      }
+    }
+  }
+
+  function buildPriceHtml(details, suffixText) {
+    if (!details || details.price === null) {
+      return '<span class="price-enquiry">We will confirm the price on WhatsApp</span>';
+    }
+
+    var suffix = suffixText ? '<span class="price-suffix">' + suffixText + "</span>" : "";
+
+    if (details.marketPrice && details.discountPct > 0) {
+      return (
+        '<span class="price-promo">' +
+          '<span class="price-promo__row">' +
+            '<del class="price-struck">' + formatInr(details.marketPrice) + "</del>" +
+            '<strong class="price-ours">' + formatInr(details.price) + "</strong>" +
+            '<span class="badge-discount">' + details.discountPct + "% OFF</span>" +
+          "</span>" +
+          '<span class="price-usual-note">usual Pune price ' + formatInr(details.marketPrice) + (suffixText ? " &middot; " + suffixText : "") + "</span>" +
+        "</span>"
+      );
+    }
+
+    return (
+      '<span class="price-regular">' +
+        '<strong class="price-ours">' + formatInr(details.price) + "</strong>" +
+        suffix +
+      "</span>"
+    );
+  }
+
+  /* ── Featured cake selector & block (Home) ──────────────── */
 
   function initFeaturedCake() {
     const form = document.getElementById("featured-order-form");
-    if (!form || !CONFIG.featuredCake) return;
+    if (!form) return;
 
-    const fc = CONFIG.featuredCake;
-    const titleEl = document.getElementById("featured-cake-title");
-    const noticeEl = document.getElementById("featured-cake-notice");
-    const priceEl = document.getElementById("featured-cake-price");
-    const mainSlot = document.getElementById("featured-main-slot");
-    const thumbsWrap = document.getElementById("featured-thumbs");
+    const cakes = (CONFIG.catalog && Array.isArray(CONFIG.catalog.ready48h) && CONFIG.catalog.ready48h.length)
+      ? CONFIG.catalog.ready48h
+      : (CONFIG.featuredCake ? [{
+          name: CONFIG.featuredCake.title,
+          photo: CONFIG.featuredCake.thumbnails && CONFIG.featuredCake.thumbnails[0] ? CONFIG.featuredCake.thumbnails[0].photo : null,
+          defaultFlavour: CONFIG.featuredCake.defaultFlavour,
+          extraViews: (CONFIG.featuredCake.thumbnails || []).slice(1),
+        }] : []);
 
-    if (titleEl) titleEl.textContent = fc.title;
-    if (noticeEl) noticeEl.textContent = fc.notice;
-    if (priceEl) priceEl.textContent = fc.priceLabel;
+    if (!cakes.length) return;
 
-    function renderMainSlot(thumb) {
+    const selectorWrap = document.getElementById("cake-selector");
+    const titleEl      = document.getElementById("featured-cake-title");
+    const noticeEl     = document.getElementById("featured-cake-notice");
+    const priceEl      = document.getElementById("featured-cake-price");
+    const mainSlot     = document.getElementById("featured-main-slot");
+    const thumbsWrap   = document.getElementById("featured-thumbs");
+    const sizeSelect   = document.getElementById("featured-size");
+    const flavourSelect= document.getElementById("featured-flavour");
+    const submitBtn    = document.getElementById("featured-submit-btn");
+    const fullOrderLink= document.getElementById("featured-full-order-link");
+    const stickyWaBtn  = document.getElementById("sticky-whatsapp-btn");
+
+    if (noticeEl && CONFIG.featuredCake && CONFIG.featuredCake.notice) {
+      noticeEl.textContent = CONFIG.featuredCake.notice;
+    }
+
+    populateSizeSelect(sizeSelect);
+    populateFlavourSelect(flavourSelect);
+
+    var activeCake = cakes[0];
+
+    function renderMainSlot(cakeName, view) {
       if (!mainSlot) return;
       mainSlot.innerHTML = "";
-      if (thumb && thumb.photo) {
+      if (view && view.photo) {
         const img = document.createElement("img");
-        img.src = thumb.photo;
-        img.alt = `${fc.title} — ${thumb.label}`;
+        img.src = view.photo;
+        img.alt = cakeName + " — " + view.label;
+        mainSlot.setAttribute("aria-label", cakeName + " — " + view.label);
         mainSlot.appendChild(img);
       } else {
+        mainSlot.setAttribute("aria-label", cakeName + " — photo coming soon");
         const t = document.createElement("span");
         t.className = "photo-tile__title";
-        t.textContent = fc.title;
+        t.textContent = cakeName;
         const c = document.createElement("span");
         c.className = "photo-tile__caption";
-        c.textContent = thumb ? `Photo coming soon · ${thumb.label}` : "Photo coming soon";
+        c.textContent = view ? ("Photo coming soon · " + view.label) : "Photo coming soon";
         mainSlot.appendChild(t);
         mainSlot.appendChild(c);
       }
     }
 
-    if (thumbsWrap && fc.thumbnails && fc.thumbnails.length) {
+    function renderThumbnails(cake) {
+      if (!thumbsWrap) return;
       thumbsWrap.innerHTML = "";
-      fc.thumbnails.forEach(function (thumb, idx) {
+
+      const views = [];
+      if (cake.photo) {
+        views.push({ label: "Front view", photo: cake.photo });
+      }
+      if (Array.isArray(cake.extraViews)) {
+        cake.extraViews.forEach(function (v) {
+          if (v && v.photo) views.push(v);
+        });
+      }
+
+      if (!views.length) {
+        thumbsWrap.hidden = true;
+        renderMainSlot(cake.name, null);
+        return;
+      }
+
+      renderMainSlot(cake.name, views[0]);
+
+      // Only show the thumbnail strip when existing extra views are present
+      if (views.length <= 1) {
+        thumbsWrap.hidden = true;
+        return;
+      }
+
+      thumbsWrap.hidden = false;
+      views.forEach(function (thumb, idx) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "featured__thumb" + (idx === 0 ? " active" : "");
-        btn.setAttribute("aria-label", `View ${thumb.label}`);
+        btn.setAttribute("aria-label", cake.name + " — " + thumb.label);
+        btn.setAttribute("aria-pressed", idx === 0 ? "true" : "false");
 
-        if (thumb.photo) {
-          const img = document.createElement("img");
-          img.src = thumb.photo;
-          img.alt = thumb.label;
-          btn.appendChild(img);
-        } else {
-          btn.textContent = thumb.label;
-        }
+        const img = document.createElement("img");
+        img.src = thumb.photo;
+        img.alt = thumb.label;
+        btn.appendChild(img);
 
         btn.addEventListener("click", function () {
           thumbsWrap.querySelectorAll(".featured__thumb").forEach(function (b) {
             b.classList.remove("active");
+            b.setAttribute("aria-pressed", "false");
           });
           btn.classList.add("active");
-          renderMainSlot(thumb);
+          btn.setAttribute("aria-pressed", "true");
+          renderMainSlot(cake.name, thumb);
         });
 
         thumbsWrap.appendChild(btn);
       });
-      renderMainSlot(fc.thumbnails[0]);
     }
 
-    // Populate Size & Flavour selects
-    const sizeSelect = document.getElementById("featured-size");
-    if (sizeSelect && CONFIG.servingOptions) {
-      CONFIG.servingOptions.forEach(function (s) {
-        const opt = document.createElement("option");
-        opt.value = s;
-        opt.textContent = s;
-        sizeSelect.appendChild(opt);
-      });
+    function updateFeaturedPrice() {
+      if (!priceEl) return;
+      var sizeVal = sizeSelect ? sizeSelect.value : "";
+      var flavourVal = flavourSelect ? flavourSelect.value : "";
+      var details = lookupPriceDetails(sizeVal, flavourVal);
+      var suffix = "";
+      if (details.weight === "half") suffix = "1/2 kg";
+      else if (details.weight === "full") suffix = "1 kg";
+      else if (details.weight === "fixed") suffix = "6 inch";
+      priceEl.innerHTML = buildPriceHtml(details, suffix);
     }
 
-    const flavourSelect = document.getElementById("featured-flavour");
-    if (flavourSelect && CONFIG.flavours) {
-      CONFIG.flavours.forEach(function (f) {
-        var name = (typeof f === "object") ? f.name : f;
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        flavourSelect.appendChild(opt);
-      });
-      // The featured cake is the pineapple cake: preselect its flavour
-      var defFlav = CONFIG.featuredCake && CONFIG.featuredCake.defaultFlavour;
-      if (defFlav) {
-        Array.prototype.forEach.call(flavourSelect.options, function (o, idx) {
-          if (o.value === defFlav || o.textContent === defFlav) flavourSelect.selectedIndex = idx;
+    function selectCake(cake, chipIndex) {
+      activeCake = cake;
+
+      if (selectorWrap) {
+        selectorWrap.querySelectorAll(".cake-chip").forEach(function (chip) {
+          var isSelected = Number(chip.dataset.i) === chipIndex;
+          chip.classList.toggle("is-selected", isSelected);
+          chip.setAttribute("aria-checked", isSelected ? "true" : "false");
+          chip.setAttribute("tabindex", isSelected ? "0" : "-1");
         });
       }
+
+      if (titleEl) titleEl.textContent = cake.name;
+      var heroImg = document.getElementById("hero-cake-img");
+      if (heroImg && cake.photo) { heroImg.src = cake.photo; heroImg.alt = cake.name; }
+      var heroName = document.getElementById("hero-cake-name");
+      if (heroName) heroName.textContent = cake.name;
+      var heroBtn = document.getElementById("hero-order-btn");
+      if (heroBtn) heroBtn.href = "order.html?cake=" + encodeURIComponent(cake.name);
+      if (submitBtn) submitBtn.textContent = "Order " + cake.name + " on WhatsApp";
+      if (fullOrderLink) {
+        var qs = "cake=" + encodeURIComponent(cake.name);
+        if (cake.defaultFlavour) qs += "&flavour=" + encodeURIComponent(cake.defaultFlavour);
+        fullOrderLink.href = "order.html?" + qs;
+      }
+
+      renderThumbnails(cake);
+
+      if (flavourSelect && cake.defaultFlavour) {
+        for (var fi = 0; fi < flavourSelect.options.length; fi++) {
+          if (flavourSelect.options[fi].value === cake.defaultFlavour) {
+            flavourSelect.selectedIndex = fi;
+            break;
+          }
+        }
+        syncSizeToFlavourTier(flavourSelect, sizeSelect);
+      }
+
+      updateFeaturedPrice();
     }
 
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
+    // Build "Choose a cake" selector chips
+    if (selectorWrap) {
+      selectorWrap.innerHTML = "";
+      function tierOf(cake) {
+        var fl = (CONFIG.flavours || []).filter(function (f) { return f.name === cake.defaultFlavour; })[0];
+        return fl && fl.tier === "premium" ? "premium" : "simple";
+      }
+      var groupEls = {};
+      ["premium", "simple"].forEach(function (t) {
+        var g = document.createElement("div");
+        g.className = "cake-selector__group";
+        g.setAttribute("role", "group");
+        var lab = document.createElement("span");
+        lab.className = "cake-selector__grouplabel";
+        lab.textContent = t === "premium" ? "Premium cakes" : "Simple cakes";
+        g.appendChild(lab);
+        groupEls[t] = g;
+      });
+      cakes.forEach(function (cake, idx) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.dataset.i = idx;
+        chip.className = "cake-chip" + (idx === 0 ? " is-selected" : "");
+        chip.setAttribute("role", "radio");
+        chip.setAttribute("aria-checked", idx === 0 ? "true" : "false");
+        chip.setAttribute("tabindex", idx === 0 ? "0" : "-1");
+
+        if (cake.photo) {
+          const img = document.createElement("img");
+          img.src = cake.photo;
+          img.alt = "";
+          img.className = "cake-chip__img";
+          chip.appendChild(img);
+        }
+
+        const label = document.createElement("span");
+        label.className = "cake-chip__name";
+        label.textContent = cake.name;
+        chip.appendChild(label);
+
+        chip.addEventListener("click", function () {
+          selectCake(cake, idx);
+        });
+
+        chip.addEventListener("keydown", function (e) {
+          const chips = Array.from(selectorWrap.querySelectorAll(".cake-chip")).sort(function (x, y) { return x.dataset.i - y.dataset.i; });
+          var targetIdx = -1;
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+            targetIdx = (idx + 1) % chips.length;
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+            targetIdx = (idx - 1 + chips.length) % chips.length;
+          } else if (e.key === "Home") {
+            targetIdx = 0;
+          } else if (e.key === "End") {
+            targetIdx = chips.length - 1;
+          }
+          if (targetIdx !== -1) {
+            e.preventDefault();
+            selectCake(cakes[targetIdx], targetIdx);
+            chips[targetIdx].focus();
+          }
+        });
+
+        groupEls[tierOf(cake)].appendChild(chip);
+      });
+      ["premium", "simple"].forEach(function (t) {
+        if (groupEls[t].children.length > 1) selectorWrap.appendChild(groupEls[t]);
+      });
+    }
+
+    if (flavourSelect) {
+      flavourSelect.addEventListener("change", function () {
+        syncSizeToFlavourTier(flavourSelect, sizeSelect);
+        updateFeaturedPrice();
+      });
+    }
+
+    if (sizeSelect) {
+      sizeSelect.addEventListener("change", updateFeaturedPrice);
+    }
+
+    function sendFeaturedWhatsApp() {
       const size = sizeSelect ? sizeSelect.value : "";
       const flavour = flavourSelect ? flavourSelect.value : "";
-      const msgText = document.getElementById("featured-message")
-        ? document.getElementById("featured-message").value.trim()
-        : "";
+      const msgInput = document.getElementById("featured-message");
+      const msgText = msgInput ? msgInput.value.trim() : "";
 
       const lines = [
-        `Hi Anjali! I'd like to enquire about ${fc.title} on Warm Apron.`,
+        "Hi Anjali! I'd like to order " + activeCake.name + " on Warm Apron.",
         "",
-        `Size: ${size || "—"}`,
-        `Flavour: ${flavour || "—"}`,
-        `Message on cake: ${msgText || "None"}`,
+        "Cake: " + activeCake.name,
+        "Size: " + (size || "—"),
+        "Flavour: " + (flavour || "—"),
+        "Message on cake: " + (msgText || "None"),
         "",
         "Please confirm availability (usually 24h notice) and pricing.",
       ];
       openWhatsApp(lines.join("\n"));
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      sendFeaturedWhatsApp();
     });
+
+    if (stickyWaBtn) {
+      stickyWaBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        sendFeaturedWhatsApp();
+      });
+    }
+
+    // Default = first cake
+    selectCake(cakes[0], 0);
+  }
+
+  /* ── Premium Flavours Section (Home) ────────────────────── */
+
+  function initPremiumFlavoursSection() {
+    const banner = document.getElementById("premium-pricing-banner");
+    const grid   = document.getElementById("grid-premium-flavours");
+    if (!grid || !CONFIG.flavours) return;
+
+    const pHalf    = getOurTierPrice("premium", "half") || 650;
+    const pFull    = getOurTierPrice("premium", "full") || 1300;
+    const mHalf    = getMarketPrice("premium", "half");
+    const mFull    = getMarketPrice("premium", "full");
+    const halfPct  = computeDiscountPercent(mHalf, pHalf);
+    const fullPct  = computeDiscountPercent(mFull, pFull);
+
+    if (banner) {
+      var bannerHtml = "";
+      if (mHalf && halfPct > 0) {
+        bannerHtml +=
+          '<div class="premium-rate-pill">' +
+            '<span class="premium-rate-pill__size">1/2 kg</span>' +
+            '<del class="price-struck">' + formatInr(mHalf) + "</del>" +
+            '<strong class="price-ours">' + formatInr(pHalf) + "</strong>" +
+            '<span class="badge-discount">' + halfPct + "% OFF</span>" +
+            '<span class="price-usual-note">usual Pune price</span>' +
+          "</div>";
+      } else {
+        bannerHtml += '<div class="premium-rate-pill"><span class="premium-rate-pill__size">1/2 kg</span><strong>' + formatInr(pHalf) + "</strong></div>";
+      }
+
+      if (mFull && fullPct > 0) {
+        bannerHtml +=
+          '<div class="premium-rate-pill">' +
+            '<span class="premium-rate-pill__size">1 kg</span>' +
+            '<del class="price-struck">' + formatInr(mFull) + "</del>" +
+            '<strong class="price-ours">' + formatInr(pFull) + "</strong>" +
+            '<span class="badge-discount">' + fullPct + "% OFF</span>" +
+            '<span class="price-usual-note">usual Pune price</span>' +
+          "</div>";
+      } else {
+        bannerHtml += '<div class="premium-rate-pill"><span class="premium-rate-pill__size">1 kg</span><strong>' + formatInr(pFull) + "</strong></div>";
+      }
+
+      banner.innerHTML = bannerHtml;
+    }
+
+    const premiumFlavours = CONFIG.flavours.filter(function (f) {
+      return typeof f === "object" && f.tier === "premium";
+    });
+
+    grid.innerHTML = "";
+    premiumFlavours.forEach(function (f) {
+      const card = document.createElement("a");
+      card.className = "premium-card";
+      card.href = "order.html?flavour=" + encodeURIComponent(f.name);
+
+      const title = document.createElement("h3");
+      title.className = "premium-card__name";
+      title.textContent = f.name;
+      card.appendChild(title);
+
+      const pricesWrap = document.createElement("div");
+      pricesWrap.className = "premium-card__prices";
+
+      var halfRow = '<div class="premium-card__row"><span class="premium-card__size">½ kg</span>';
+      if (mHalf && halfPct > 0) {
+        halfRow +=
+          '<del class="price-struck" aria-label="usual Pune price ' + formatInr(mHalf) + '">' + formatInr(mHalf) + "</del>" +
+          '<strong class="price-ours">' + formatInr(pHalf) + "</strong>" +
+          '<span class="badge-discount">' + halfPct + "% OFF</span>";
+      } else {
+        halfRow += '<strong class="price-ours">' + formatInr(pHalf) + "</strong>";
+      }
+      halfRow += "</div>";
+
+      var fullRow = '<div class="premium-card__row"><span class="premium-card__size">1 kg</span>';
+      if (mFull && fullPct > 0) {
+        fullRow +=
+          '<del class="price-struck" aria-label="usual Pune price ' + formatInr(mFull) + '">' + formatInr(mFull) + "</del>" +
+          '<strong class="price-ours">' + formatInr(pFull) + "</strong>" +
+          '<span class="badge-discount">' + fullPct + "% OFF</span>";
+      } else {
+        fullRow += '<strong class="price-ours">' + formatInr(pFull) + "</strong>";
+      }
+      fullRow += "</div>";
+
+      var note = (mHalf && halfPct > 0)
+        ? '<p class="premium-card__note">Struck prices = usual Pune price</p>'
+        : "";
+
+      pricesWrap.innerHTML = halfRow + fullRow + note;
+      card.appendChild(pricesWrap);
+      grid.appendChild(card);
+    });
+  }
+
+  function hydrateFaqFlavours() {
+    const el = document.getElementById("faq-flavours-answer");
+    if (!el || !CONFIG.flavours) return;
+
+    const groups = { simple: [], premium: [], cheesecake: [], enquiry: [] };
+    CONFIG.flavours.forEach(function (f) {
+      var name = typeof f === "object" ? f.name : f;
+      var tier = typeof f === "object" ? f.tier : null;
+      if (tier === "simple") groups.simple.push(name);
+      else if (tier === "premium") groups.premium.push(name);
+      else if (tier === "cheesecake") groups.cheesecake.push(name);
+      else groups.enquiry.push(name);
+    });
+
+    var pHalf = getOurTierPrice("premium", "half") || 650;
+    var pFull = getOurTierPrice("premium", "full") || 1300;
+    var mHalf = getMarketPrice("premium", "half");
+    var mFull = getMarketPrice("premium", "full");
+    var pct   = computeDiscountPercent(mHalf, pHalf);
+    var premLabel = (mHalf && mFull && pct > 0)
+      ? ("½ kg " + formatInr(pHalf) + ", usual Pune price " + formatInr(mHalf) + " · 1 kg " + formatInr(pFull) + ", usual Pune price " + formatInr(mFull) + " — " + pct + "% OFF")
+      : ("½ kg " + formatInr(pHalf) + " / 1 kg " + formatInr(pFull));
+
+    el.innerHTML =
+      "<p><strong>Simple flavours (½ kg " + formatInr(getOurTierPrice("simple", "half") || 500) + " / 1 kg " + formatInr(getOurTierPrice("simple", "full") || 1000) + "):</strong> " + groups.simple.join(", ") + ".</p>" +
+      "<p><strong>Premium flavours (" + premLabel + "):</strong> " + groups.premium.join(", ") + ".</p>" +
+      "<p><strong>Cheesecakes (6 inch fixed, " + formatInr(getOurTierPrice("cheesecake", "fixed") || 1400) + "):</strong> " + groups.cheesecake.join(", ") + ".</p>" +
+      "<p><strong>Special / custom (price on enquiry):</strong> " + groups.enquiry.join(", ") + ".</p>";
   }
 
   /* ── Catalog Grids (Home) ───────────────────────────────── */
@@ -700,6 +1212,18 @@
 
   /* ── Order form (keep all v1 behaviour) ─────────────────── */
 
+  function setOrderStep(stepNum) {
+    const stepsEl = document.getElementById("order-steps");
+    if (!stepsEl) return;
+    stepsEl.querySelectorAll(".order-step").forEach(function (li) {
+      var n = Number(li.getAttribute("data-step"));
+      li.classList.toggle("is-active", n === stepNum);
+      li.classList.toggle("is-done", n < stepNum);
+      if (n === stepNum) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+  }
+
   function initOrderForm() {
     const form = document.getElementById("order-form");
     if (!form) return;
@@ -707,83 +1231,98 @@
     // ── Design picker
     initDesignPicker();
 
-    // ── Populate flavour dropdown from {name, tier} objects
-    const flavourSelect = document.getElementById("flavour");
-    if (flavourSelect && CONFIG.flavours && CONFIG.flavours.length) {
-      const simpleGroup = document.createElement("optgroup");
-      simpleGroup.label = "Simple flavours (½ kg ₹500 / 1 kg ₹1,000)";
-
-      const premiumGroup = document.createElement("optgroup");
-      premiumGroup.label = "Premium flavours (½ kg ₹650 / 1 kg ₹1,300)";
-
-      const cheesecakeGroup = document.createElement("optgroup");
-      cheesecakeGroup.label = "Cheesecake (6 inch ₹1,400)";
-
-      const enquiryGroup = document.createElement("optgroup");
-      enquiryGroup.label = "Price on enquiry";
-
-      CONFIG.flavours.forEach(function (f) {
-        var name = (typeof f === "object") ? f.name : f;
-        var tier = (typeof f === "object") ? f.tier : null;
-
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-
-        if (tier === "simple") {
-          simpleGroup.appendChild(opt);
-        } else if (tier === "premium") {
-          premiumGroup.appendChild(opt);
-        } else if (tier === "cheesecake") {
-          cheesecakeGroup.appendChild(opt);
-        } else {
-          // tier === 'enquiry' or null
-          enquiryGroup.appendChild(opt);
-        }
-      });
-
-      if (simpleGroup.children.length)    flavourSelect.appendChild(simpleGroup);
-      if (premiumGroup.children.length)   flavourSelect.appendChild(premiumGroup);
-      if (cheesecakeGroup.children.length) flavourSelect.appendChild(cheesecakeGroup);
-      if (enquiryGroup.children.length)   flavourSelect.appendChild(enquiryGroup);
-    }
-
-    // ── Auto-select 6 inch cheesecake size when a cheesecake flavour is chosen
+    const flavourSelect  = document.getElementById("flavour");
     const servingsSelect = document.getElementById("servings");
-    if (flavourSelect && servingsSelect) {
+    const estimateBody   = document.getElementById("live-estimate-body");
+
+    populateFlavourSelect(flavourSelect);
+    populateSizeSelect(servingsSelect);
+
+    function updateLiveEstimate() {
+      if (!estimateBody) return;
+      var sVal = servingsSelect ? servingsSelect.value : "";
+      var fVal = flavourSelect ? flavourSelect.value : "";
+
+      if (!sVal && !fVal) {
+        estimateBody.innerHTML =
+          '<p class="estimate-box__empty">Choose a size and flavour above to see your price, 50% advance, and balance.</p>';
+        return;
+      }
+
+      var tier = getFlavourTier(fVal);
+      var weight = getSizeWeight(sVal);
+
+      // Enquiry / bigger-or-tiered
+      if (
+        (fVal && (tier === "enquiry" || tier === null)) ||
+        (sVal && weight === null)
+      ) {
+        estimateBody.innerHTML =
+          '<p class="estimate-box__enquiry">We will confirm the price on WhatsApp.</p>';
+        return;
+      }
+
+      // Only one of size/flavour selected so far
+      if (!sVal || !fVal) {
+        if (fVal && tier === "premium") {
+          var pHalf = getOurTierPrice("premium", "half") || 650;
+          var mHalf = getMarketPrice("premium", "half");
+          var pct   = computeDiscountPercent(mHalf, pHalf);
+          estimateBody.innerHTML =
+            '<p class="estimate-box__empty">' +
+              "Premium flavour selected (" +
+              (mHalf && pct ? ("usual Pune price <del>" + formatInr(mHalf) + "</del> " + formatInr(pHalf) + " · " + pct + "% OFF for 1/2 kg") : (formatInr(pHalf) + " for 1/2 kg")) +
+              "). Choose a size above to calculate your 50% advance." +
+            "</p>";
+        } else {
+          estimateBody.innerHTML =
+            '<p class="estimate-box__empty">Select both size and flavour to see your estimate.</p>';
+        }
+        return;
+      }
+
+      var details = lookupPriceDetails(sVal, fVal);
+      if (details.price === null) {
+        estimateBody.innerHTML =
+          '<p class="estimate-box__enquiry">We will confirm the price on WhatsApp.</p>';
+        return;
+      }
+
+      var advPct = CONFIG.prices && CONFIG.prices.advancePercent ? CONFIG.prices.advancePercent : 50;
+      var advanceAmt = ceilTo10(details.price * advPct / 100);
+      var balanceAmt = details.price - advanceAmt;
+
+      estimateBody.innerHTML =
+        '<dl class="conf-dl conf-dl--price">' +
+          "<dt>Estimated total</dt><dd>" + buildPriceHtml(details, "") + "</dd>" +
+          "<dt>" + advPct + "% advance</dt><dd><strong>" + formatInr(advanceAmt) + "</strong> <small>(after WhatsApp confirmation)</small></dd>" +
+          "<dt>Balance at pickup</dt><dd><strong>" + formatInr(balanceAmt) + "</strong></dd>" +
+        "</dl>" +
+        '<p class="estimate-box__note">Delivery, if requested, is extra and quoted on WhatsApp.</p>';
+    }
+
+    if (flavourSelect) {
       flavourSelect.addEventListener("change", function () {
-        var selectedFlavour = flavourSelect.value;
-        var selectedTier = null;
-        if (CONFIG.flavours) {
-          for (var fi = 0; fi < CONFIG.flavours.length; fi++) {
-            var entry = CONFIG.flavours[fi];
-            if ((typeof entry === "object" ? entry.name : entry) === selectedFlavour) {
-              selectedTier = (typeof entry === "object") ? entry.tier : null;
-              break;
-            }
-          }
-        }
-        if (selectedTier === "cheesecake") {
-          // Find the cheesecake size option and select it
-          for (var oi = 0; oi < servingsSelect.options.length; oi++) {
-            if (servingsSelect.options[oi].value.toLowerCase().indexOf("cheesecake") !== -1) {
-              servingsSelect.selectedIndex = oi;
-              break;
-            }
-          }
-        }
+        syncSizeToFlavourTier(flavourSelect, servingsSelect);
+        updateLiveEstimate();
+        setOrderStep(2);
       });
     }
 
-    // ── Populate serving options dropdown
-    if (servingsSelect && CONFIG.servingOptions && CONFIG.servingOptions.length) {
-      CONFIG.servingOptions.forEach(function (s) {
-        const opt = document.createElement("option");
-        opt.value = s;
-        opt.textContent = s;
-        servingsSelect.appendChild(opt);
+    if (servingsSelect) {
+      servingsSelect.addEventListener("change", function () {
+        updateLiveEstimate();
+        setOrderStep(2);
       });
     }
+
+    // Track progress header step as visitor moves into Details
+    ["occasion", "date-needed", "delivery-area", "customer-name", "customer-phone"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("focus", function () { setOrderStep(2); });
+      }
+    });
 
     // ── Populate delivery areas dropdown
     const deliverySelect = document.getElementById("delivery-area");
@@ -820,12 +1359,37 @@
       });
     }
 
-    // ── Pre-fill from query params (?occasion=... or ?cake=... handled by initDesignPicker)
+    // ── Pre-fill from query params (?occasion=..., ?flavour=..., ?cake= handled by initDesignPicker)
     const params = new URLSearchParams(window.location.search);
     const occasionParam = params.get("occasion");
     if (occasionParam && form.occasion && !form.occasion.value) {
       form.occasion.value = occasionParam;
     }
+    const flavourParam = params.get("flavour");
+    if (flavourParam && flavourSelect) {
+      for (var fp = 0; fp < flavourSelect.options.length; fp++) {
+        if (flavourSelect.options[fp].value.toLowerCase() === flavourParam.toLowerCase()) {
+          flavourSelect.selectedIndex = fp;
+          syncSizeToFlavourTier(flavourSelect, servingsSelect);
+          break;
+        }
+      }
+    } else if (params.get("cake") && CONFIG.catalog && Array.isArray(CONFIG.catalog.ready48h)) {
+      var cakeParam = params.get("cake");
+      for (var cp = 0; cp < CONFIG.catalog.ready48h.length; cp++) {
+        var cItem = CONFIG.catalog.ready48h[cp];
+        if (cItem.name.toLowerCase() === cakeParam.toLowerCase() && cItem.defaultFlavour && flavourSelect) {
+          for (var fp2 = 0; fp2 < flavourSelect.options.length; fp2++) {
+            if (flavourSelect.options[fp2].value === cItem.defaultFlavour) {
+              flavourSelect.selectedIndex = fp2;
+              break;
+            }
+          }
+          break;
+        }
+      }
+    }
+    updateLiveEstimate();
 
     // ── Date cut-off (soft 24h notice)
     const dateInput      = document.getElementById("date-needed");
@@ -951,47 +1515,7 @@
    * Returns a number, or null if the price cannot be determined.
    */
   function lookupPrice(servings, flavour) {
-    if (!servings || !flavour) return null;
-
-    var sLower = servings.toLowerCase();
-
-    // "Bigger or tiered" is unknown price
-    if (sLower.indexOf("bigger") !== -1 || sLower.indexOf("tiered") !== -1 || sLower.indexOf("ask") !== -1) return null;
-
-    // Find the tier from CONFIG.flavours
-    var tier = null;
-    if (CONFIG.flavours) {
-      for (var fi = 0; fi < CONFIG.flavours.length; fi++) {
-        var entry = CONFIG.flavours[fi];
-        var entryName = (typeof entry === "object") ? entry.name : entry;
-        var entryTier = (typeof entry === "object") ? entry.tier : null;
-        if (entryName === flavour) {
-          tier = entryTier;
-          break;
-        }
-      }
-    }
-
-    // null, 'enquiry' → price unknown
-    if (tier === null || tier === "enquiry") return null;
-
-    // Cheesecake: fixed price regardless of size selection
-    if (tier === "cheesecake") return 1400;
-
-    var isHalfKg = sLower.indexOf("1/2") !== -1 || sLower.indexOf("0.5") !== -1;
-    var isOneKg  = !isHalfKg && (sLower.indexOf("1 kg") !== -1 || sLower.indexOf("1kg") !== -1 || /^1 kg/.test(sLower));
-
-    if (tier === "simple") {
-      if (isHalfKg) return 500;
-      if (isOneKg)  return 1000;
-    }
-
-    if (tier === "premium") {
-      if (isHalfKg) return 650;
-      if (isOneKg)  return 1300;
-    }
-
-    return null;
+    return lookupPriceDetails(servings, flavour).price;
   }
 
   /**
@@ -1041,7 +1565,10 @@
     var panel = document.getElementById("confirmation-panel");
     if (!panel) return;
 
-    var price = lookupPrice(data.servings, data.flavour);
+    setOrderStep(3);
+
+    var details = lookupPriceDetails(data.servings, data.flavour);
+    var price = details.price;
     var advPct = CONFIG.prices && CONFIG.prices.advancePercent ? CONFIG.prices.advancePercent : 50;
     var advanceAmt = price !== null ? ceilTo10(price * advPct / 100) : null;
     var balanceAmt = price !== null ? (price - advanceAmt) : null;
@@ -1083,9 +1610,9 @@
     if (price !== null) {
       if (priceRow) priceRow.style.display = "";
       if (priceUnknownRow) priceUnknownRow.style.display = "none";
-      if (elPrice)   elPrice.textContent   = "₹" + price;
-      if (elAdvance) elAdvance.textContent = "₹" + advanceAmt + " (" + advPct + "%, rounded up to nearest ₹10)";
-      if (elBalance) elBalance.textContent = "₹" + balanceAmt + " at pickup";
+      if (elPrice)   elPrice.innerHTML     = buildPriceHtml(details, "");
+      if (elAdvance) elAdvance.textContent = formatInr(advanceAmt) + " (" + advPct + "%, rounded up to nearest ₹10)";
+      if (elBalance) elBalance.textContent = formatInr(balanceAmt) + " at pickup";
     } else {
       if (priceRow) priceRow.style.display = "none";
       if (priceUnknownRow) priceUnknownRow.style.display = "";
@@ -1314,6 +1841,8 @@
     initNav();
     initFeaturedCake();
     initCatalogGrids();
+    initPremiumFlavoursSection();
+    hydrateFaqFlavours();
     initMenuTabs();
     initOrderForm();
     initDesignPage();

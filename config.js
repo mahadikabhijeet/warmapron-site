@@ -10,7 +10,7 @@ const CONFIG = {
   // ── Business ──────────────────────────────────────────────────────────────
   businessName: "Warm Apron",
   tagline: "Home-baked cakes made for your day · Warje, Pune.",
-  announcement: "Home-baked to order · Warje, Pune",
+  announcement: "Premium cakes ₹650 (usually ₹800) · 19% OFF",
 
   // WhatsApp number — international format, no + or spaces, e.g. 919876543210
   // Number is stored encoded (not plain text) so scrapers reading the HTML do not see it; app.js decodes it only when a visitor taps a WhatsApp button.
@@ -48,6 +48,9 @@ const CONFIG = {
       { label: "1 kg premium",     tier: "premium",   weight: "full", price: 1300 },
       { label: "6 inch cheesecake",tier: "cheesecake",weight: "fixed",price: 1400 },
     ],
+    market: {
+      premium: { half: 800, full: 1600 },
+    },
     advancePercent: 50,     // 50% advance to confirm; balance paid at pickup
     deliveryCharge: null,   // delivery is NOT included in prices; pickup preferred, delivery on request (rider cost quoted on WhatsApp)
     minimumOrder: null,     // TODO: minimum order value or weight
@@ -125,11 +128,48 @@ const CONFIG = {
   // priceLabel: set only on simple-tier cakes ('From ₹500'); omit for all others.
   catalog: {
     ready48h: [
-      { name: "Pineapple Cake",       priceLabel: "From ₹500", photo: "images/pineapple-side.jpg"       },
-      { name: "Christmas Drip Cake",  priceLabel: "From ₹500", photo: "images/christmas-drip-side.jpg"  },
-      { name: "Pink Bow Cake",        priceLabel: "From ₹500", photo: "images/pink-bow-side.jpg"        },
-      { name: "Pink Rosette Cake",    priceLabel: "From ₹500", photo: "images/pink-rosette.jpg"         },
-      { name: "Orange Rose Cake",     priceLabel: "From ₹500", photo: "images/orange-roses.jpg"         },
+      {
+        name: "Pineapple Cake",
+        priceLabel: "From ₹500",
+        photo: "images/pineapple.jpg",
+        defaultFlavour: "Pineapple",
+        extraViews: [
+          { label: "Top view",  photo: "images/pineapple-top.jpg"  },
+          { label: "Side view", photo: "images/pineapple-side.jpg" },
+        ],
+      },
+      {
+        name: "Christmas Drip Cake",
+        priceLabel: "From ₹500",
+        photo: "images/christmas-drip.jpg",
+        defaultFlavour: "Chocolate Truffle",
+        extraViews: [
+          { label: "Side view", photo: "images/christmas-drip-side.jpg" },
+        ],
+      },
+      {
+        name: "Pink Bow Cake",
+        priceLabel: "From ₹500",
+        photo: "images/pink-bow.jpg",
+        defaultFlavour: "Strawberry",
+        extraViews: [
+          { label: "Side view", photo: "images/pink-bow-side.jpg" },
+        ],
+      },
+      {
+        name: "Pink Rosette Cake",
+        priceLabel: "From ₹500",
+        photo: "images/pink-rosette.jpg",
+        defaultFlavour: "Strawberry",
+        extraViews: [],
+      },
+      {
+        name: "Orange Rose Cake",
+        priceLabel: "From ₹500",
+        photo: "images/orange-roses.jpg",
+        defaultFlavour: "Mango",
+        extraViews: [],
+      },
     ],
     // Specials — two-tier and themed cakes. No price label; enquiry only.
     specials: [
@@ -193,8 +233,11 @@ Object.freeze(CONFIG);
 Object.freeze(CONFIG.social);
 Object.freeze(CONFIG.prices);
 Object.freeze(CONFIG.prices.tiers);
+Object.freeze(CONFIG.prices.market);
+Object.freeze(CONFIG.prices.market.premium);
 Object.freeze(CONFIG.featuredCake);
 Object.freeze(CONFIG.catalog);
+Object.freeze(CONFIG.catalog.ready48h);
 Object.freeze(CONFIG.catalog.specials);
 Object.freeze(CONFIG.about);
 Object.freeze(CONFIG.hours);

@@ -18,13 +18,13 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%233B2A20'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='16' fill='%23FBF5EC'%3EWA%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="has-mobile-sticky-bar">
 
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- ── 1. Announcement Bar ────────────────────────────────── -->
   <div class="announcement-bar" role="region" aria-label="Announcement">
-    <p id="announcement-text">Home-baked to order &middot; Warje, Pune</p>
+    <p id="announcement-text">Premium cakes ₹650 (usually ₹800) &middot; 19% OFF</p>
   </div>
 
   <!-- ── 2. Header ──────────────────────────────────────────── -->
@@ -125,36 +125,62 @@
   <main id="main-content">
 
     <!-- ── 3. Hero ──────────────────────────────────────────── -->
-    <section class="hero" aria-label="Welcome">
-      <div class="hero__inner">
-        <h1 class="hero__title">Baked at home, made for your day.</h1>
-        <a href="order.html" class="btn btn--primary">Order a Cake</a>
+    <section class="hero hero--cake" aria-label="Welcome">
+      <div class="hero__inner hero__inner--split">
+        <div class="hero__text">
+          <h1 class="hero__title">Baked at home, made for your day.</h1>
+          <a href="order.html" class="btn btn--primary" id="hero-order-btn">Order a Cake</a>
+          <p class="reassurance-note">No payment now. We confirm the design and price on WhatsApp first.</p>
+        </div>
+        <figure class="hero__cake">
+          <img id="hero-cake-img" src="images/pineapple.jpg" alt="Pineapple Cake" width="480" height="600">
+          <figcaption id="hero-cake-name">Pineapple Cake</figcaption>
+        </figure>
+      </div>
+      <div class="hero__select"><div class="cake-selector-wrap">
+          <p class="cake-selector__label" id="cake-selector-label">Choose a cake</p>
+          <div class="cake-selector" id="cake-selector" role="radiogroup" aria-labelledby="cake-selector-label">
+            <!-- Populated by app.js from CONFIG.catalog.ready48h -->
+          </div>
+        </div></div>
+    </section>
+
+    <!-- ── 3b. Trust Strip ──────────────────────────────────── -->
+    <section class="trust-strip" aria-label="Why order from Warm Apron">
+      <div class="container">
+        <ul class="trust-strip__list" role="list">
+          <li class="trust-strip__item">Baked fresh to order</li>
+          <li class="trust-strip__item">Pickup from Warje</li>
+          <li class="trust-strip__item">Pay only 50% to confirm</li>
+          <li class="trust-strip__item">Custom designs</li>
+        </ul>
       </div>
     </section>
 
     <!-- ── 4. Featured Cake Block ───────────────────────────── -->
     <section id="featured" class="featured" aria-labelledby="featured-cake-title">
       <div class="container">
+
         <div class="featured__grid">
 
           <!-- Left: main photo slot + thumbnail strip -->
           <div class="featured__media">
             <div class="featured__main-slot" id="featured-main-slot" role="img"
-                 aria-label="Signature cake photo coming soon">
-              <span class="photo-tile__title" id="featured-slot-title">TODO Signature Cake</span>
-              <span class="photo-tile__caption" id="featured-slot-caption">Photo coming soon &middot; Front view</span>
+                 aria-label="Featured cake photo">
+              <span class="photo-tile__title" id="featured-slot-title">Pineapple Cake</span>
+              <span class="photo-tile__caption" id="featured-slot-caption">Front view</span>
             </div>
 
             <div class="featured__thumbs" id="featured-thumbs" role="group" aria-label="Cake photo views">
-              <!-- Populated by app.js from CONFIG.featuredCake.thumbnails -->
+              <!-- Populated by app.js from selected cake views -->
             </div>
           </div>
 
           <!-- Right: title, notice, price, selectors, WhatsApp CTA -->
           <div class="featured__details">
-            <h2 class="featured__title" id="featured-cake-title">TODO Signature Cake</h2>
+            <h2 class="featured__title" id="featured-cake-title">Pineapple Cake</h2>
             <p class="featured__notice" id="featured-cake-notice">(usually 24 hours' notice)</p>
-            <p class="featured__price" id="featured-cake-price">From ₹ TODO</p>
+            <div class="featured__price" id="featured-cake-price" aria-live="polite">₹500</div>
 
             <form class="featured__form" id="featured-order-form">
               <div class="featured__field">
@@ -177,14 +203,15 @@
                        placeholder="e.g. Happy Birthday (optional)" maxlength="60" />
               </div>
 
-              <button type="submit" class="btn btn--primary btn--full">
-                Order on WhatsApp
+              <button type="submit" id="featured-submit-btn" class="btn btn--primary btn--full">
+                Order Pineapple Cake on WhatsApp
               </button>
+              <p class="reassurance-note">No payment now. We confirm the design and price on WhatsApp first.</p>
             </form>
 
             <p class="featured__sublink">
               Need a custom date or gift note?
-              <a href="order.html">Use the full order form</a>.
+              <a href="order.html" id="featured-full-order-link">Use the full order form</a>.
             </p>
           </div>
 
@@ -206,11 +233,35 @@
 
         <div class="section__cta-row">
           <a href="order.html" class="btn btn--outline">Order a ready cake</a>
+          <p class="reassurance-note">No payment now. We confirm the design and price on WhatsApp first.</p>
         </div>
       </div>
     </section>
 
-    <!-- ── 5b. Specials: two-tier cakes ──────────────────────── -->
+    <!-- ── 5b. Premium Flavours ─────────────────────────────── -->
+    <section id="premium-flavours" class="section" aria-labelledby="heading-premium-flavours">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="heading-premium-flavours">Premium flavours</h2>
+          <p class="section__subtitle">Available in &frac12; kg and 1 kg across any cake design.</p>
+        </div>
+
+        <div class="premium-pricing-banner" id="premium-pricing-banner">
+          <!-- Populated by app.js from CONFIG.prices -->
+        </div>
+
+        <div class="premium-grid" id="grid-premium-flavours">
+          <!-- Populated by app.js from CONFIG.flavours -->
+        </div>
+
+        <div class="section__cta-row">
+          <a href="order.html" class="btn btn--outline">Order a premium flavour</a>
+          <p class="reassurance-note">No payment now. We confirm the design and price on WhatsApp first.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 5c. Specials: two-tier cakes ──────────────────────── -->
     <section id="specials-section" class="section section--sand" aria-labelledby="heading-specials">
       <div class="container">
         <div class="section__header">
@@ -224,11 +275,12 @@
 
         <div class="section__cta-row">
           <a href="order.html" class="btn btn--outline">Ask about a two-tier cake</a>
+          <p class="reassurance-note">No payment now. We confirm the design and price on WhatsApp first.</p>
         </div>
       </div>
     </section>
 
-    <!-- ── 5c. Signature moulded cakes (our specialty; teaser until launched) ── -->
+    <!-- ── 5d. Signature moulded cakes (our specialty; teaser until launched) ── -->
     <section id="custom-5day" class="section" aria-labelledby="heading-custom-5day">
       <div class="container">
         <div class="section__header">
@@ -250,6 +302,7 @@
 
         <div class="section__cta-row">
           <a href="order.html" class="btn btn--outline">Ask about a Signature cake</a>
+          <p class="reassurance-note">No payment now. We confirm the design and price on WhatsApp first.</p>
         </div>
       </div>
     </section>
@@ -373,6 +426,7 @@
 
         <div class="section__cta-row">
           <a href="order.html" class="btn btn--primary">Start Your Order</a>
+          <p class="reassurance-note">No payment now. We confirm the design and price on WhatsApp first.</p>
         </div>
       </div>
     </section>
@@ -411,22 +465,8 @@
       </div>
     </section>
 
-    <!-- ── 8. Reviews Block (No invented reviews) ─────────────── -->
-    <section id="reviews" class="section" aria-labelledby="heading-reviews">
-      <div class="container">
-        <div class="section__header">
-          <h2 id="heading-reviews">Reviews</h2>
-        </div>
-
-        <div class="reviews-empty">
-          <p>Reviews coming soon</p>
-          <small>We only publish genuine feedback from customers who have ordered with us.</small>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── 9. About Anjali ──────────────────────────────────── -->
-    <section id="about" class="section section--sand" aria-labelledby="heading-about">
+    <!-- ── 8. About Anjali ──────────────────────────────────── -->
+    <section id="about" class="section" aria-labelledby="about-heading">
       <div class="container">
         <div class="about-grid">
           <div class="about__photo" id="about-photo-slot">
@@ -465,7 +505,7 @@
     </section>
 
     <!-- ── 11. Visit & Pickup ───────────────────────────────── -->
-    <section id="visit" class="section" aria-labelledby="heading-visit">
+    <section id="visit" class="section section--sand" aria-labelledby="heading-visit">
       <div class="container">
         <div class="section__header">
           <h2 id="heading-visit">Pickup &amp; delivery</h2>
@@ -491,6 +531,7 @@
                 <span id="instagram-handle-display">@TODO</span>
               </a>
             </div>
+            <p class="reassurance-note">No payment now. We confirm the design and price on WhatsApp first.</p>
           </div>
         </div>
 
@@ -502,6 +543,56 @@
           </div>
           <p class="upi-block__id">UPI ID: <strong id="upi-id-display">TODO@upi</strong></p>
           <small>Only pay after Anjali confirms your order and quote on WhatsApp.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 12. FAQ Accordion ────────────────────────────────── -->
+    <section id="faq" class="section" aria-labelledby="heading-faq">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="heading-faq">Frequently asked questions</h2>
+          <p class="section__subtitle">Quick answers before you message us.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-item__q">How much notice do you need?</summary>
+            <div class="faq-item__a">
+              <p>Usually 24 hours' notice. Need it sooner? Message us on WhatsApp anyway — most cakes take about 4 hours to bake and finish, and we will check if we can fit your order in.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__q">Delivery or pickup?</summary>
+            <div class="faq-item__a">
+              <p>Pickup from our home kitchen in Warje, Pune is preferred (we share the exact pin after confirmation). Delivery is available on request — we book a rider and quote the rider cost on WhatsApp before you pay.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__q">How do I pay?</summary>
+            <div class="faq-item__a">
+              <p>Pay 50% advance by UPI only after Anjali confirms your design and price on WhatsApp. The remaining balance is paid at pickup.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__q">Can you make my own design?</summary>
+            <div class="faq-item__a">
+              <p>Yes. Add a reference photo from your phone or paste a link in our order form (or on WhatsApp), and tell us what colours, text, or details you want to change.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__q">What flavours do you make?</summary>
+            <div class="faq-item__a" id="faq-flavours-answer">
+              <p><strong>Simple flavours (&frac12; kg ₹500 / 1 kg ₹1,000):</strong> Vanilla, Strawberry, Pineapple, Mango, Mix Fruit, Butter Scotch, Black Forest, White Forest.</p>
+              <p><strong>Premium flavours (&frac12; kg ₹650, usual Pune price ₹800 &middot; 1 kg ₹1,300, usual Pune price ₹1,600 &mdash; 19% OFF):</strong> Chocolate Truffle, Rasmalai, Dutch Chocolate, Tiramisu, Overload Fresh Fruit (seasonal), Kulfi Faluda.</p>
+              <p><strong>Cheesecakes (6 inch fixed, ₹1,400):</strong> Blueberry Cheesecake, Strawberry Cheesecake, Hazelnut Chocolate Cheesecake.</p>
+              <p><strong>Special / custom:</strong> Photo printing cake, Photo pulling cake, Fondant cake, or another flavour on enquiry.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -570,6 +661,16 @@
       No health claims. All prices confirmed at order.
     </div>
   </footer>
+
+  <!-- Mobile sticky bottom action bar (<= 760px, home only) -->
+  <div class="mobile-sticky-bar" id="mobile-sticky-bar" role="region" aria-label="Quick order actions">
+    <a href="#whatsapp" id="sticky-whatsapp-btn" class="btn btn--primary mobile-sticky-bar__btn">
+      Order on WhatsApp
+    </a>
+    <a href="order.html#section-design-picker" class="btn btn--outline mobile-sticky-bar__btn">
+      Design your cake
+    </a>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

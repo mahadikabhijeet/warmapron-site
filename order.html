@@ -17,7 +17,7 @@
 
   <!-- ── Announcement Bar ───────────────────────────────────── -->
   <div class="announcement-bar" role="region" aria-label="Announcement">
-    <p id="announcement-text">Home-baked to order &middot; Warje, Pune</p>
+    <p id="announcement-text">Premium cakes ₹650 (usually ₹800) &middot; 19% OFF</p>
   </div>
 
   <!-- ── Header ─────────────────────────────────────────────── -->
@@ -135,6 +135,22 @@
   <main id="main-content" class="order-page">
     <div class="container">
 
+      <!-- 3-step progress header -->
+      <ol class="order-steps" id="order-steps" aria-label="Order progress" role="list">
+        <li class="order-step is-active" data-step="1">
+          <span class="order-step__num" aria-hidden="true">1</span>
+          <span class="order-step__label">Design</span>
+        </li>
+        <li class="order-step" data-step="2">
+          <span class="order-step__num" aria-hidden="true">2</span>
+          <span class="order-step__label">Details</span>
+        </li>
+        <li class="order-step" data-step="3">
+          <span class="order-step__num" aria-hidden="true">3</span>
+          <span class="order-step__label">Confirm and pay</span>
+        </li>
+      </ol>
+
       <!-- Status message (shown after submit) -->
       <div id="form-status" class="form-status" role="alert" aria-live="polite"></div>
 
@@ -214,11 +230,19 @@
               <option value="">&mdash; Select &mdash;</option>
               <!-- Options populated by app.js from CONFIG.flavours (plain tier first, then choc) -->
             </select>
-            <div class="field--hint">
-              Simple flavours: ½ kg ₹500 / 1 kg ₹1,000. Premium flavours: ½ kg ₹650 / 1 kg ₹1,300.
-              Cheesecake (6 inch): ₹1,400. Photo cake, fondant, or bigger sizes — price on enquiry.
+            <div class="field--hint" id="flavour-pricing-hint">
+              Simple flavours: ½ kg ₹500 / 1 kg ₹1,000. Premium flavours: ½ kg ₹650 (usual Pune price ₹800, 19% OFF) / 1 kg ₹1,300 (usual Pune price ₹1,600, 19% OFF).
+              Cheesecake (6 inch): ₹1,400. Photo cake, fondant, or bigger sizes — price confirmed on WhatsApp.
             </div>
             <div class="field--error" id="err-flavour">Please select a flavour.</div>
+          </div>
+
+          <!-- Live estimate box -->
+          <div class="estimate-box" id="live-estimate-box" aria-live="polite" aria-atomic="true">
+            <p class="estimate-box__title">Your estimate</p>
+            <div class="estimate-box__body" id="live-estimate-body">
+              <p class="estimate-box__empty">Choose a size and flavour above to see your price, 50% advance, and balance.</p>
+            </div>
           </div>
         </fieldset>
 
@@ -346,7 +370,11 @@
           Submit &amp; Open WhatsApp
         </button>
 
-        <p style="font-size:0.8rem; color:var(--muted); text-align:center; margin-top:0.75rem;">
+        <p class="reassurance-note">
+          No payment now. We confirm the design and price on WhatsApp first.
+        </p>
+
+        <p style="font-size:0.8rem; color:var(--muted); text-align:center; margin-top:0.5rem;">
           Submitting saves your request and opens WhatsApp with your order details pre-filled.
         </p>
 
