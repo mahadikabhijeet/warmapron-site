@@ -190,7 +190,7 @@ const CONFIG = {
       { name: "Photo Cake", tier: "custom", photo: "images/photo-cake.jpg" },
       { name: "BLACKPINK Tall Cake", tier: "custom", photo: "images/blackpink-tall-cake.jpg" },
       { name: "Red Drip Two-Tier", tier: "custom", photo: "images/red-drip-two-tier.jpg" },
-      { name: "Chocolate Truffle Roses", tier: "premium", photo: "images/chocolate-truffle-roses.jpg" },
+      { name: "Chocolate Truffle Roses", tier: "simple", photo: "images/chocolate-truffle-roses.jpg" },
       { name: "Strawberry Glaze", tier: "simple", photo: "images/strawberry-glaze.jpg" },
       { name: "Black Forest", tier: "simple", photo: "images/black-forest.jpg" },
       { name: "Mirror Glaze", tier: "simple", photo: "images/mirror-glaze.jpg" },
