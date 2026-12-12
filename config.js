@@ -139,6 +139,16 @@ const CONFIG = {
         ],
       },
       {
+        name: "Pink Bow Cake",
+        season: true,
+        priceLabel: "From ₹500",
+        photo: "images/pink-bow.jpg",
+        defaultFlavour: "Strawberry",
+        extraViews: [
+          { label: "Side view", photo: "images/pink-bow-side.jpg" },
+        ],
+      },
+      {
         name: "Pineapple Cake",
         priceLabel: "From ₹500",
         photo: "images/pineapple.jpg",
@@ -146,15 +156,6 @@ const CONFIG = {
         extraViews: [
           { label: "Top view",  photo: "images/pineapple-top.jpg"  },
           { label: "Side view", photo: "images/pineapple-side.jpg" },
-        ],
-      },
-      {
-        name: "Pink Bow Cake",
-        priceLabel: "From ₹500",
-        photo: "images/pink-bow.jpg",
-        defaultFlavour: "Strawberry",
-        extraViews: [
-          { label: "Side view", photo: "images/pink-bow-side.jpg" },
         ],
       },
       {

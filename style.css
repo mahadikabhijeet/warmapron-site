@@ -2395,3 +2395,13 @@ small {
 .snow__flake { position:absolute; top:-24px; color:#6f93ad; text-shadow:0 0 3px #fff; animation-name:snowfall; animation-timing-function:linear; animation-iteration-count:infinite; }
 @keyframes snowfall { 0%{transform:translate3d(0,-20px,0) rotate(0)} 50%{transform:translate3d(18px,50vh,0) rotate(180deg)} 100%{transform:translate3d(-12px,105vh,0) rotate(360deg)} }
 @media (prefers-reduced-motion: reduce){ .snow{display:none} }
+
+/* Premium flavours: one offer, then flavour chips */
+#premium-flavours .premium-pricing-banner { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; max-width:560px; margin:0 auto .6rem; }
+#premium-flavours .premium-rate-pill { flex-direction:column; gap:.3rem; padding:1.1rem .75rem; text-align:center; background:#fff; border:1px solid var(--border); border-radius:14px; }
+#premium-flavours .premium-rate-pill .price-ours { font-family:var(--font-heading); font-size:clamp(1.7rem,6vw,2.3rem); line-height:1.1; }
+#premium-flavours .premium-rate-pill__size { font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+.premium-footnote { text-align:center; font-size:.78rem; color:#5b655f; margin:0 0 1.75rem; }
+.premium-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; max-width:720px; margin:0 auto; }
+.premium-chip { display:inline-flex; align-items:center; min-height:44px; padding:.55rem 1.15rem; border:1px solid var(--border); border-radius:999px; background:#fff; color:inherit; text-decoration:none; font-size:.95rem; }
+.premium-chip:hover, .premium-chip:focus-visible { border-color:#1F8A4C; background:#E7F5EC; color:inherit; }

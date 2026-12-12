@@ -893,7 +893,7 @@
             '<del class="price-struck">' + formatInr(mHalf) + "</del>" +
             '<strong class="price-ours">' + formatInr(pHalf) + "</strong>" +
             '<span class="badge-discount">' + halfPct + "% OFF</span>" +
-            '<span class="price-usual-note">usual Pune price</span>' +
+            '' +
           "</div>";
       } else {
         bannerHtml += '<div class="premium-rate-pill"><span class="premium-rate-pill__size">1/2 kg</span><strong>' + formatInr(pHalf) + "</strong></div>";
@@ -906,7 +906,7 @@
             '<del class="price-struck">' + formatInr(mFull) + "</del>" +
             '<strong class="price-ours">' + formatInr(pFull) + "</strong>" +
             '<span class="badge-discount">' + fullPct + "% OFF</span>" +
-            '<span class="price-usual-note">usual Pune price</span>' +
+            '' +
           "</div>";
       } else {
         bannerHtml += '<div class="premium-rate-pill"><span class="premium-rate-pill__size">1 kg</span><strong>' + formatInr(pFull) + "</strong></div>";
@@ -921,47 +921,11 @@
 
     grid.innerHTML = "";
     premiumFlavours.forEach(function (f) {
-      const card = document.createElement("a");
-      card.className = "premium-card";
-      card.href = "order.html?flavour=" + encodeURIComponent(f.name);
-
-      const title = document.createElement("h3");
-      title.className = "premium-card__name";
-      title.textContent = f.name;
-      card.appendChild(title);
-
-      const pricesWrap = document.createElement("div");
-      pricesWrap.className = "premium-card__prices";
-
-      var halfRow = '<div class="premium-card__row"><span class="premium-card__size">½ kg</span>';
-      if (mHalf && halfPct > 0) {
-        halfRow +=
-          '<del class="price-struck" aria-label="usual Pune price ' + formatInr(mHalf) + '">' + formatInr(mHalf) + "</del>" +
-          '<strong class="price-ours">' + formatInr(pHalf) + "</strong>" +
-          '<span class="badge-discount">' + halfPct + "% OFF</span>";
-      } else {
-        halfRow += '<strong class="price-ours">' + formatInr(pHalf) + "</strong>";
-      }
-      halfRow += "</div>";
-
-      var fullRow = '<div class="premium-card__row"><span class="premium-card__size">1 kg</span>';
-      if (mFull && fullPct > 0) {
-        fullRow +=
-          '<del class="price-struck" aria-label="usual Pune price ' + formatInr(mFull) + '">' + formatInr(mFull) + "</del>" +
-          '<strong class="price-ours">' + formatInr(pFull) + "</strong>" +
-          '<span class="badge-discount">' + fullPct + "% OFF</span>";
-      } else {
-        fullRow += '<strong class="price-ours">' + formatInr(pFull) + "</strong>";
-      }
-      fullRow += "</div>";
-
-      var note = (mHalf && halfPct > 0)
-        ? '<p class="premium-card__note">Struck prices = usual Pune price</p>'
-        : "";
-
-      pricesWrap.innerHTML = halfRow + fullRow + note;
-      card.appendChild(pricesWrap);
-      grid.appendChild(card);
+      const chip = document.createElement("a");
+      chip.className = "premium-chip";
+      chip.href = "order.html?flavour=" + encodeURIComponent(f.name);
+      chip.textContent = f.name;
+      grid.appendChild(chip);
     });
   }
 
