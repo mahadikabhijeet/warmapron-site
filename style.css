@@ -2463,3 +2463,9 @@ small {
 .design-card[hidden] {
   display: none;
 }
+
+.conf-send{text-align:center}
+.conf-send__actions{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;margin:.75rem 0}
+.conf-send__qr p{font-size:.85rem;color:#5b655f;margin:.5rem auto;max-width:320px}
+.conf-send__qr svg{width:220px;height:220px;max-width:100%}
+@media (max-width:760px){.conf-send__qr{display:none}}

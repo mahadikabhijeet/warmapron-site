@@ -1590,6 +1590,12 @@
       const scriptUrl = CONFIG.appsScriptUrl;
       const postBody  = JSON.stringify(data);
 
+      // No backup receiver configured yet: WhatsApp is the only channel, so say nothing about a server.
+      if (!scriptUrl || scriptUrl.indexOf("TODO") !== -1) {
+        handleOrderSuccess(data, false);
+        return;
+      }
+
       fetch(scriptUrl, {
         method:  "POST",
         headers: { "Content-Type": "text/plain" },
@@ -1667,7 +1673,7 @@
       var qr = qrcode(0, "M");
       qr.addData(text);
       qr.make();
-      var svg = qr.createSvgTag({ cellSize: 4, margin: 8, alt: "UPI QR code — scan to pay advance" });
+      var svg = qr.createSvgTag({ cellSize: 4, margin: 8, alt: "QR code" });
       container.innerHTML = svg;
       return svg;
     } catch (e) {
@@ -1789,6 +1795,40 @@
     panel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  /* Ways to send the order: app/web link, scan with phone (laptops), or copy the text. */
+  function showSendOptions(data, orderId) {
+    var panel = document.getElementById("confirmation-panel");
+    if (!panel) return;
+    var old = document.getElementById("conf-send");
+    if (old) old.remove();
+
+    var message = buildWhatsAppMessage(data) + "\nOrder ID: " + orderId;
+    var url = "https://wa.me/" + waNumber() + "?text=" + encodeURIComponent(message);
+
+    var box = document.createElement("div");
+    box.id = "conf-send";
+    box.className = "conf-section conf-send";
+    box.innerHTML =
+      '<h3 class="conf-section__title">Send your order to Anjali</h3>' +
+      '<p>Your order reaches us only when the WhatsApp message is sent.</p>' +
+      '<div class="conf-send__actions">' +
+        '<a class="btn btn--primary" id="conf-send-open" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>' +
+        '<button type="button" class="btn btn--outline" id="conf-send-copy">Copy order text</button>' +
+      '</div>' +
+      '<div class="conf-send__qr"><p>On a computer without WhatsApp? Scan this with your phone camera.</p><div id="conf-send-qr"></div></div>';
+
+    var header = panel.querySelector(".conf-header");
+    panel.insertBefore(box, header ? header.nextSibling : panel.firstChild);
+    box.querySelector("#conf-send-open").href = url;
+    renderQrSvg(box.querySelector("#conf-send-qr"), url);
+
+    var copy = box.querySelector("#conf-send-copy");
+    copy.addEventListener("click", function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(message).then(function () { copy.textContent = "Copied"; });
+    });
+  }
+
   function handleOrderSuccess(data, fallback) {
     // Generate a unique order ID for this submission
     var orderId = generateOrderId();
@@ -1803,13 +1843,13 @@
     } else {
       showFormStatus(
         "success",
-        "Your order request is in! Opening WhatsApp now — " +
-          "send the message to Anjali to confirm your booking."
+        "One last step: send the WhatsApp message so Anjali receives your order."
       );
     }
 
     // Show confirmation panel with pricing + QR
     showConfirmationPanel(data, orderId);
+    showSendOptions(data, orderId);
 
     setTimeout(function () {
       openWhatsApp(buildWhatsAppMessage(data));
