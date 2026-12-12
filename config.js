@@ -234,7 +234,7 @@ const CONFIG = {
 
   // ── Google Apps Script web app URL (order form receiver) ──────────────────
   // After deploying apps-script.gs, paste the /exec URL here.
-  appsScriptUrl: "https://script.google.com/macros/s/TODO_SCRIPT_ID/exec", // TODO
+  appsScriptUrl: "https://script.google.com/macros/s/AKfycbzC3_Xxp2_20X4JuV_n-tCK6kAzxexoaJOBHb9UQ6apu_GVaGy4LWwcvvXEkYX5YqUgbw/exec",
 
   // ── Feature flags ─────────────────────────────────────────────────────────
   features: {
