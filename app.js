@@ -461,7 +461,7 @@
     var pct = computeDiscountPercent(market, ours);
     if (!market || !pct) return rawOption;
 
-    return rawOption + " (usual Pune price " + formatInr(market) + " · " + pct + "% OFF)";
+    return rawOption;
   }
 
   function populateSizeSelect(sizeSelect) {
@@ -492,8 +492,7 @@
     const premiumGroup = document.createElement("optgroup");
     if (pHalfMkt && pFullMkt && pPct > 0) {
       premiumGroup.label =
-        "Premium flavours (½ kg " + formatInr(pHalf) + ", usual Pune price " + formatInr(pHalfMkt) +
-        " · 1 kg " + formatInr(pFull) + ", usual Pune price " + formatInr(pFullMkt) + " · " + pPct + "% OFF)";
+        "Premium flavours (½ kg " + formatInr(pHalf) + " · 1 kg " + formatInr(pFull) + ")";
     } else {
       premiumGroup.label = "Premium flavours (½ kg " + formatInr(pHalf) + " / 1 kg " + formatInr(pFull) + ")";
     }
@@ -570,9 +569,7 @@
           '<span class="price-promo__row">' +
             '<del class="price-struck">' + formatInr(details.marketPrice) + "</del>" +
             '<strong class="price-ours">' + formatInr(details.price) + "</strong>" +
-            '<span class="badge-discount">' + details.discountPct + "% OFF</span>" +
           "</span>" +
-          '<span class="price-usual-note">usual Pune price ' + formatInr(details.marketPrice) + (suffixText ? " &middot; " + suffixText : "") + "</span>" +
         "</span>"
       );
     }
@@ -892,7 +889,6 @@
             '<span class="premium-rate-pill__size">1/2 kg</span>' +
             '<del class="price-struck">' + formatInr(mHalf) + "</del>" +
             '<strong class="price-ours">' + formatInr(pHalf) + "</strong>" +
-            '<span class="badge-discount">' + halfPct + "% OFF</span>" +
             '' +
           "</div>";
       } else {
@@ -905,7 +901,6 @@
             '<span class="premium-rate-pill__size">1 kg</span>' +
             '<del class="price-struck">' + formatInr(mFull) + "</del>" +
             '<strong class="price-ours">' + formatInr(pFull) + "</strong>" +
-            '<span class="badge-discount">' + fullPct + "% OFF</span>" +
             '' +
           "</div>";
       } else {
@@ -949,7 +944,7 @@
     var mFull = getMarketPrice("premium", "full");
     var pct   = computeDiscountPercent(mHalf, pHalf);
     var premLabel = (mHalf && mFull && pct > 0)
-      ? ("½ kg " + formatInr(pHalf) + ", usual Pune price " + formatInr(mHalf) + " · 1 kg " + formatInr(pFull) + ", usual Pune price " + formatInr(mFull) + " — " + pct + "% OFF")
+      ? ("½ kg " + formatInr(pHalf) + " · 1 kg " + formatInr(pFull))
       : ("½ kg " + formatInr(pHalf) + " / 1 kg " + formatInr(pFull));
 
     el.innerHTML =
@@ -1236,7 +1231,7 @@
           estimateBody.innerHTML =
             '<p class="estimate-box__empty">' +
               "Premium flavour selected (" +
-              (mHalf && pct ? ("usual Pune price <del>" + formatInr(mHalf) + "</del> " + formatInr(pHalf) + " · " + pct + "% OFF for 1/2 kg") : (formatInr(pHalf) + " for 1/2 kg")) +
+              (mHalf && pct ? ("<del>" + formatInr(mHalf) + "</del> " + formatInr(pHalf) + " for 1/2 kg") : (formatInr(pHalf) + " for 1/2 kg")) +
               "). Choose a size above to calculate your 50% advance." +
             "</p>";
         } else {
