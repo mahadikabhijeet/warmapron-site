@@ -452,6 +452,13 @@
         opt.textContent = name;
         flavourSelect.appendChild(opt);
       });
+      // The featured cake is the pineapple cake: preselect its flavour
+      var defFlav = CONFIG.featuredCake && CONFIG.featuredCake.defaultFlavour;
+      if (defFlav) {
+        Array.prototype.forEach.call(flavourSelect.options, function (o, idx) {
+          if (o.value === defFlav || o.textContent === defFlav) flavourSelect.selectedIndex = idx;
+        });
+      }
     }
 
     form.addEventListener("submit", function (e) {
@@ -515,13 +522,18 @@
       nameP.className = "product-card__name";
       nameP.textContent = item.name;
 
-      const priceP = document.createElement("p");
-      priceP.className = "product-card__price";
-      priceP.textContent = item.priceLabel || "From ₹ TODO";
-
       card.appendChild(tile);
       card.appendChild(nameP);
-      card.appendChild(priceP);
+
+      // Only show a price label when explicitly provided (simple-tier items have 'From ₹500';
+      // specials and enquiry-only items have no priceLabel and get no price line at all).
+      if (item.priceLabel) {
+        const priceP = document.createElement("p");
+        priceP.className = "product-card__price";
+        priceP.textContent = item.priceLabel;
+        card.appendChild(priceP);
+      }
+
       grid.appendChild(card);
     });
   }
@@ -535,6 +547,15 @@
     }
     renderCatalogGrid("grid-ready-48h", CONFIG.catalog.ready48h);
     renderCatalogGrid("grid-custom-5day", CONFIG.catalog.custom5day);
+
+    // Specials grid — hide the section if array is empty
+    var specials = CONFIG.catalog.specials;
+    var specialsSection = document.getElementById("specials-section");
+    if (!specials || !specials.length) {
+      if (specialsSection) specialsSection.style.display = "none";
+    } else {
+      renderCatalogGrid("grid-specials", specials);
+    }
   }
 
   /* ── Home page: menu lead-time tabs (kept from v1) ──────── */
@@ -576,8 +597,9 @@
     const previewName = document.getElementById("design-preview-name");
 
     const items = (CONFIG.catalog && CONFIG.catalog.ready48h) ? CONFIG.catalog.ready48h : [];
+    const specials = (CONFIG.catalog && CONFIG.catalog.specials) ? CONFIG.catalog.specials : [];
     const ownIdea = { name: "My own idea / reference", photo: null };
-    const allItems = items.concat([ownIdea]);
+    const allItems = items.concat(specials).concat([ownIdea]);
 
     const params    = new URLSearchParams(window.location.search);
     const cakeParam = params.get("cake");
@@ -686,17 +708,21 @@
     initDesignPicker();
 
     // ── Populate flavour dropdown from {name, tier} objects
-    // Plain flavours first (optgroup), then chocolate (optgroup)
     const flavourSelect = document.getElementById("flavour");
     if (flavourSelect && CONFIG.flavours && CONFIG.flavours.length) {
-      const plainGroup = document.createElement("optgroup");
-      plainGroup.label = "Plain flavours (½ kg ₹500 / 1 kg ₹1,000)";
+      const simpleGroup = document.createElement("optgroup");
+      simpleGroup.label = "Simple flavours (½ kg ₹500 / 1 kg ₹1,000)";
 
-      const chocGroup = document.createElement("optgroup");
-      chocGroup.label = "Chocolate flavours (½ kg ₹650 / 1 kg ₹1,300)";
+      const premiumGroup = document.createElement("optgroup");
+      premiumGroup.label = "Premium flavours (½ kg ₹650 / 1 kg ₹1,300)";
+
+      const cheesecakeGroup = document.createElement("optgroup");
+      cheesecakeGroup.label = "Cheesecake (6 inch ₹1,400)";
+
+      const enquiryGroup = document.createElement("optgroup");
+      enquiryGroup.label = "Price on enquiry";
 
       CONFIG.flavours.forEach(function (f) {
-        // Support both plain string (old config) and {name,tier} object (new config)
         var name = (typeof f === "object") ? f.name : f;
         var tier = (typeof f === "object") ? f.tier : null;
 
@@ -704,22 +730,52 @@
         opt.value = name;
         opt.textContent = name;
 
-        if (tier === "plain") {
-          plainGroup.appendChild(opt);
-        } else if (tier === "choc") {
-          chocGroup.appendChild(opt);
+        if (tier === "simple") {
+          simpleGroup.appendChild(opt);
+        } else if (tier === "premium") {
+          premiumGroup.appendChild(opt);
+        } else if (tier === "cheesecake") {
+          cheesecakeGroup.appendChild(opt);
         } else {
-          // tier === null → "Other" or ungrouped
-          flavourSelect.appendChild(opt);
+          // tier === 'enquiry' or null
+          enquiryGroup.appendChild(opt);
         }
       });
 
-      if (plainGroup.children.length) flavourSelect.appendChild(plainGroup);
-      if (chocGroup.children.length)  flavourSelect.appendChild(chocGroup);
+      if (simpleGroup.children.length)    flavourSelect.appendChild(simpleGroup);
+      if (premiumGroup.children.length)   flavourSelect.appendChild(premiumGroup);
+      if (cheesecakeGroup.children.length) flavourSelect.appendChild(cheesecakeGroup);
+      if (enquiryGroup.children.length)   flavourSelect.appendChild(enquiryGroup);
+    }
+
+    // ── Auto-select 6 inch cheesecake size when a cheesecake flavour is chosen
+    const servingsSelect = document.getElementById("servings");
+    if (flavourSelect && servingsSelect) {
+      flavourSelect.addEventListener("change", function () {
+        var selectedFlavour = flavourSelect.value;
+        var selectedTier = null;
+        if (CONFIG.flavours) {
+          for (var fi = 0; fi < CONFIG.flavours.length; fi++) {
+            var entry = CONFIG.flavours[fi];
+            if ((typeof entry === "object" ? entry.name : entry) === selectedFlavour) {
+              selectedTier = (typeof entry === "object") ? entry.tier : null;
+              break;
+            }
+          }
+        }
+        if (selectedTier === "cheesecake") {
+          // Find the cheesecake size option and select it
+          for (var oi = 0; oi < servingsSelect.options.length; oi++) {
+            if (servingsSelect.options[oi].value.toLowerCase().indexOf("cheesecake") !== -1) {
+              servingsSelect.selectedIndex = oi;
+              break;
+            }
+          }
+        }
+      });
     }
 
     // ── Populate serving options dropdown
-    const servingsSelect = document.getElementById("servings");
     if (servingsSelect && CONFIG.servingOptions && CONFIG.servingOptions.length) {
       CONFIG.servingOptions.forEach(function (s) {
         const opt = document.createElement("option");
@@ -891,8 +947,8 @@
 
   /**
    * Look up price from CONFIG.prices.tiers based on the servings selection and flavour.
-   * Uses the tier ('plain' or 'choc') defined in CONFIG.flavours to decide the price column.
-   * Returns a number, or null if the price cannot be determined (tiered/bigger/other flavour).
+   * Uses the tier ('simple', 'premium', 'cheesecake', 'enquiry', or null) from CONFIG.flavours.
+   * Returns a number, or null if the price cannot be determined.
    */
   function lookupPrice(servings, flavour) {
     if (!servings || !flavour) return null;
@@ -916,15 +972,24 @@
       }
     }
 
-    // null tier means "Other" → price unknown
-    if (tier === null) return null;
+    // null, 'enquiry' → price unknown
+    if (tier === null || tier === "enquiry") return null;
 
-    var isChoc    = (tier === "choc");
-    var isHalfKg  = sLower.indexOf("1/2") !== -1 || sLower.indexOf("0.5") !== -1;
-    var isOneKg   = !isHalfKg && (sLower.indexOf("1 kg") !== -1 || sLower.indexOf("1kg") !== -1 || /^1 kg/.test(sLower));
+    // Cheesecake: fixed price regardless of size selection
+    if (tier === "cheesecake") return 1400;
 
-    if (isHalfKg) return isChoc ? 650 : 500;
-    if (isOneKg)  return isChoc ? 1300 : 1000;
+    var isHalfKg = sLower.indexOf("1/2") !== -1 || sLower.indexOf("0.5") !== -1;
+    var isOneKg  = !isHalfKg && (sLower.indexOf("1 kg") !== -1 || sLower.indexOf("1kg") !== -1 || /^1 kg/.test(sLower));
+
+    if (tier === "simple") {
+      if (isHalfKg) return 500;
+      if (isOneKg)  return 1000;
+    }
+
+    if (tier === "premium") {
+      if (isHalfKg) return 650;
+      if (isOneKg)  return 1300;
+    }
 
     return null;
   }

@@ -35,42 +35,65 @@ const CONFIG = {
   // e.g. 18 means orders placed after 6 PM cannot be for 48 h from today
   dailyCutoffHour: null, // no daily cut-off; set an hour (0-23) only if Anjali wants one
 
-  // ── Pricing (₹) — leave as null until confirmed ───────────────────────────
+  // ── Pricing (₹) ───────────────────────────────────────────────────────────
   prices: {
+    // tier 'simple': ½ kg ₹500, 1 kg ₹1,000
+    // tier 'premium': ½ kg ₹650, 1 kg ₹1,300
+    // tier 'cheesecake': fixed ₹1,400 (6 inch only)
+    // tier 'enquiry' or null: price on enquiry
     tiers: [
-      { label: "1/2 kg non-chocolate", price: 500 },   // owner: "about 500"
-      { label: "1/2 kg chocolate", price: 650 },
-      { label: "1 kg non-chocolate", price: 1000 },
-      { label: "1 kg chocolate", price: 1300 },
+      { label: "1/2 kg simple",    tier: "simple",    weight: "half", price: 500  },
+      { label: "1 kg simple",      tier: "simple",    weight: "full", price: 1000 },
+      { label: "1/2 kg premium",   tier: "premium",   weight: "half", price: 650  },
+      { label: "1 kg premium",     tier: "premium",   weight: "full", price: 1300 },
+      { label: "6 inch cheesecake",tier: "cheesecake",weight: "fixed",price: 1400 },
     ],
     advancePercent: 50,     // 50% advance to confirm; balance paid at pickup
     deliveryCharge: null,   // delivery is NOT included in prices; pickup preferred, delivery on request (rider cost quoted on WhatsApp)
     minimumOrder: null,     // TODO: minimum order value or weight
   },
 
-  // ── Flavours — each entry is {name, tier} where tier is 'plain' or 'choc'.
-  // 'plain' maps to the non-chocolate price tier; 'choc' maps to the chocolate tier.
-  // Keep in sync with prices.tiers below.
+  // ── Flavours — each entry is {name, tier}.
+  // tier 'simple'    → ½ kg ₹500 / 1 kg ₹1,000
+  // tier 'premium'   → ½ kg ₹650 / 1 kg ₹1,300
+  // tier 'cheesecake'→ fixed ₹1,400, 6 inch only
+  // tier 'enquiry'   → price on enquiry (photo/fondant/special)
+  // tier null        → price on enquiry (open-ended "other")
   flavours: [
-    { name: "Vanilla",             tier: "plain" },
-    { name: "Strawberry",          tier: "plain" },
-    { name: "Pineapple",           tier: "plain" },
-    { name: "Mango",               tier: "plain" },
-    { name: "Mix Fruit",           tier: "plain" },
-    { name: "Butter Scotch",       tier: "plain" },
-    { name: "Rasmalai",            tier: "plain" },
-    { name: "Black Forest",        tier: "choc"  },
-    { name: "White Forest",        tier: "choc"  },
-    { name: "Chocolate",           tier: "choc"  },
-    { name: "Dark Chocolate",      tier: "choc"  },
-    { name: "Chocolate Truffle",   tier: "choc"  },
-    { name: "Other (tell us)",     tier: null    },
+    // Simple tier
+    { name: "Vanilla",                       tier: "simple"    },
+    { name: "Strawberry",                    tier: "simple"    },
+    { name: "Pineapple",                     tier: "simple"    },
+    { name: "Mango",                         tier: "simple"    },
+    { name: "Mix Fruit",                     tier: "simple"    },
+    { name: "Butter Scotch",                 tier: "simple"    },
+    { name: "Black Forest",                  tier: "simple"    },
+    { name: "White Forest",                  tier: "simple"    },
+    // Premium tier
+    { name: "Chocolate Truffle",             tier: "premium"   },
+    { name: "Rasmalai",                      tier: "premium"   },
+    { name: "Dutch Chocolate",               tier: "premium"   },
+    { name: "Tiramisu",                      tier: "premium"   },
+    { name: "Overload Fresh Fruit (seasonal)", tier: "premium"   },
+    { name: "Kulfi Faluda",                  tier: "premium"   },
+    // Cheesecake tier (6 inch only, fixed price)
+    { name: "Blueberry Cheesecake",          tier: "cheesecake"},
+    { name: "Strawberry Cheesecake",         tier: "cheesecake"},
+    { name: "Hazelnut Chocolate Cheesecake", tier: "cheesecake"},
+    // Enquiry only
+    { name: "Photo printing cake",           tier: "enquiry"   },
+    { name: "Photo pulling cake",            tier: "enquiry"   },
+    { name: "Fondant cake",                  tier: "enquiry"   },
+    { name: "Other (tell us)",               tier: null        },
   ],
 
   // ── Serving/size options ──────────────────────────────────────────────────
   servingOptions: [
-    "1/2 kg: ₹500 (₹650 if chocolate)",
-    "1 kg: ₹1,000 (₹1,300 if chocolate)",
+    "1/2 kg simple flavours: ₹500",
+    "1 kg simple flavours: ₹1,000",
+    "1/2 kg premium flavours: ₹650",
+    "1 kg premium flavours: ₹1,300",
+    "6 inch cheesecake: ₹1,400",
     "Bigger or tiered: ask us for a price",
   ],
 
@@ -86,7 +109,8 @@ const CONFIG = {
 
   // ── Featured cake block (below hero) ──────────────────────────────────────
   featuredCake: {
-    title: "Pineapple Cake", // TODO: Anjali to confirm name and flavour
+    title: "Pineapple Cake",
+    defaultFlavour: "Pineapple", // TODO: Anjali to confirm name and flavour
     notice: "(usually 24 hours' notice)",
     priceLabel: "From ₹500 (1/2 kg)",
     thumbnails: [
@@ -98,6 +122,7 @@ const CONFIG = {
   },
 
   // ── Catalog grids (drop real photo paths in `photo` when ready) ───────────
+  // priceLabel: set only on simple-tier cakes ('From ₹500'); omit for all others.
   catalog: {
     ready48h: [
       { name: "Pineapple Cake",       priceLabel: "From ₹500", photo: "images/pineapple-side.jpg"       },
@@ -105,6 +130,10 @@ const CONFIG = {
       { name: "Pink Bow Cake",        priceLabel: "From ₹500", photo: "images/pink-bow-side.jpg"        },
       { name: "Pink Rosette Cake",    priceLabel: "From ₹500", photo: "images/pink-rosette.jpg"         },
       { name: "Orange Rose Cake",     priceLabel: "From ₹500", photo: "images/orange-roses.jpg"         },
+    ],
+    // Specials — two-tier and themed cakes. No price label; enquiry only.
+    specials: [
+      { name: "Themed Two-Tier Cake", photo: "images/special-two-tier-themed.jpg" },
     ],
     custom5day: [
       { name: "TODO Custom Cake 1", priceLabel: "From ₹ TODO", photo: null }, // TODO
@@ -163,8 +192,10 @@ const CONFIG = {
 Object.freeze(CONFIG);
 Object.freeze(CONFIG.social);
 Object.freeze(CONFIG.prices);
+Object.freeze(CONFIG.prices.tiers);
 Object.freeze(CONFIG.featuredCake);
 Object.freeze(CONFIG.catalog);
+Object.freeze(CONFIG.catalog.specials);
 Object.freeze(CONFIG.about);
 Object.freeze(CONFIG.hours);
 Object.freeze(CONFIG.features);
