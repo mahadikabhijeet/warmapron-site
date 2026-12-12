@@ -175,6 +175,13 @@ const CONFIG = {
     ],
     // Specials — two-tier and themed cakes. No price label; enquiry only.
     specials: [
+      { name: "BLACKPINK Tall Cake", photo: "images/blackpink-tall-cake.jpg" },
+      { name: "Red Drip Two-Tier", photo: "images/red-drip-two-tier.jpg" },
+      { name: "Chocolate Truffle Roses", photo: "images/chocolate-truffle-roses.jpg" },
+      { name: "Strawberry Glaze", photo: "images/strawberry-glaze.jpg" },
+      { name: "Black Forest", photo: "images/black-forest.jpg" },
+      { name: "Mirror Glaze", photo: "images/mirror-glaze.jpg" },
+      { name: "Cocoa Cream", photo: "images/cocoa-cream.jpg" },
       { name: "Themed Two-Tier Cake", photo: "images/special-two-tier-themed.jpg" },
     ],
     custom5day: [
