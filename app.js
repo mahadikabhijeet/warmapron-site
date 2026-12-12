@@ -998,6 +998,7 @@
 
       if (item.photo) {
         const img = document.createElement("img");
+        img.loading = "lazy";
         img.src = item.photo;
         img.alt = item.name;
         tile.appendChild(img);
