@@ -399,6 +399,11 @@
   }
 
   function getOurTierPrice(tier, weight) {
+    // Above 1 kg: same per-kg rate as the 1 kg cake (owner, 2026-12-13)
+    if (weight === "onehalf" || weight === "two") {
+      var perKg = getOurTierPrice(tier, "full");
+      return perKg ? perKg * (weight === "two" ? 2 : 1.5) : null;
+    }
     if (CONFIG.prices && Array.isArray(CONFIG.prices.tiers)) {
       for (var i = 0; i < CONFIG.prices.tiers.length; i++) {
         var t = CONFIG.prices.tiers[i];
@@ -431,6 +436,8 @@
     if (sLower.indexOf("bigger") !== -1 || sLower.indexOf("tiered") !== -1 || sLower.indexOf("ask") !== -1) {
       return null;
     }
+    if (/^1\.5 kg/.test(sLower)) return "onehalf";
+    if (/^2 kg/.test(sLower)) return "two";
     if (sLower.indexOf("1/2") !== -1 || sLower.indexOf("0.5") !== -1) return "half";
     if (sLower.indexOf("1 kg") !== -1 || sLower.indexOf("1kg") !== -1 || /^1 kg/.test(sLower)) return "full";
     if (sLower.indexOf("cheesecake") !== -1 || sLower.indexOf("6 inch") !== -1) return "fixed";
@@ -585,7 +592,7 @@
     if (tier !== "simple" && tier !== "premium") return;
 
     var curWeight = getSizeWeight(sizeSelect.value);
-    if (curWeight !== "half" && curWeight !== "full") return;
+    if (["half", "full", "onehalf", "two"].indexOf(curWeight) === -1) return;
 
     for (var si = 0; si < sizeSelect.options.length; si++) {
       var val = sizeSelect.options[si].value;
@@ -760,6 +767,8 @@
       var suffix = "";
       if (details.weight === "half") suffix = "1/2 kg";
       else if (details.weight === "full") suffix = "1 kg";
+      else if (details.weight === "onehalf") suffix = "1.5 kg";
+      else if (details.weight === "two") suffix = "2 kg";
       else if (details.weight === "fixed") suffix = "6 inch";
       priceEl.innerHTML = buildPriceHtml(details, suffix);
     }
