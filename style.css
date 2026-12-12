@@ -22,8 +22,8 @@
   --warm-white: #FFFFFF;
   --sand:       #F4F6F3;
   --sand-deep:  #E6EBE5;
-  --terra:      #4F8A6B;
-  --terra-text: #2F6B4E;
+  --terra:      #CB2C50;
+  --terra-text: #A81F40;
   --cocoa:      #1F2421;
   --cocoa-mid:  #3A413D;
   --muted:      #5F6762;
@@ -2469,3 +2469,6 @@ small {
 .conf-send__qr p{font-size:.85rem;color:#5b655f;margin:.5rem auto;max-width:320px}
 .conf-send__qr svg{width:220px;height:220px;max-width:100%}
 @media (max-width:760px){.conf-send__qr{display:none}}
+
+.site-header__logo{color:var(--terra-text);display:inline-flex;align-items:center;gap:.4rem}
+.site-header__mark{border-radius:8px}
