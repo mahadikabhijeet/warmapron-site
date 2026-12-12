@@ -1545,12 +1545,35 @@
       });
     }
 
+    // ── Phone autofill: "+91 98765 43210" / "098765-43210" must pass the 10-digit check
+    function normalisePhone(el) {
+      if (!el || !el.value) return;
+      let d = el.value.replace(/[\s()+.\-]/g, "");
+      if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2);
+      else if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1);
+      if (d !== el.value) el.value = d;
+    }
+    const phoneInputs = [document.getElementById("customer-phone"), document.getElementById("gift-receiver-phone")];
+    phoneInputs.forEach(function (el) {
+      if (el) el.addEventListener("change", function () { normalisePhone(el); });
+    });
+
     // ── Gift toggle
     const giftCheckbox = document.getElementById("is-gift");
     const giftFields   = document.getElementById("gift-fields");
+    // Hidden gift fields stay disabled so autofill cannot silently block the order
+    function syncGiftFields() {
+      if (!giftFields) return;
+      giftFields.querySelectorAll("input, textarea").forEach(function (el) {
+        el.disabled = !(giftCheckbox && giftCheckbox.checked);
+      });
+    }
+    syncGiftFields();
+    window.addEventListener("pageshow", syncGiftFields); // back button restores the tick
 
     if (giftCheckbox && giftFields) {
       giftCheckbox.addEventListener("change", function () {
+        syncGiftFields();
         const rName = document.getElementById("gift-receiver-name");
         if (giftCheckbox.checked) {
           giftFields.classList.add("visible");
@@ -1565,6 +1588,9 @@
     // ── Form submit
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+
+      syncGiftFields();
+      phoneInputs.forEach(normalisePhone);
 
       if (!form.checkValidity()) {
         form.reportValidity();
@@ -1607,7 +1633,11 @@
         return;
       }
 
+      const abort = window.AbortController ? new AbortController() : null;
+      if (abort) setTimeout(function () { abort.abort(); }, 12000); // never stay on "Sending…"
+
       fetch(scriptUrl, {
+        signal:  abort ? abort.signal : undefined,
         method:  "POST",
         headers: { "Content-Type": "text/plain" },
         body:    postBody,
