@@ -1586,6 +1586,7 @@
     }
 
     // ── Form submit
+    const lastOrder = { key: "", at: 0, label: "" };
     form.addEventListener("submit", function (e) {
       e.preventDefault();
 
@@ -1598,6 +1599,7 @@
       }
 
       const submitBtn = form.querySelector('[type="submit"]');
+      if (submitBtn && submitBtn.textContent !== "Sending…") lastOrder.label = submitBtn.textContent;
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Sending…";
@@ -1626,6 +1628,15 @@
 
       const scriptUrl = CONFIG.appsScriptUrl;
       const postBody  = JSON.stringify(data);
+
+      // A repeat tap on the same order within 2 minutes must not create a second row
+      const orderKey = JSON.stringify(Object.assign({}, data, { submittedAt: "" }));
+      if (orderKey === lastOrder.key && Date.now() - lastOrder.at < 120000) {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = lastOrder.label; }
+        return;
+      }
+      lastOrder.key = orderKey;
+      lastOrder.at = Date.now();
 
       // No backup receiver configured yet: WhatsApp is the only channel, so say nothing about a server.
       if (!scriptUrl || scriptUrl.indexOf("TODO") !== -1) {
