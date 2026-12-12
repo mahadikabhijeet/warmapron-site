@@ -1,0 +1,15 @@
+# Warm Apron
+
+> Warm Apron is a home bakery in Warje, Pune, offering cakes made to order.
+
+Warm Apron is a home bakery in Warje, Pune.
+All cakes are made to order and usually require 24 hours' notice.
+Simple cakes start from ₹500 for 1/2 kg, and premium cakes start from ₹650 for 1/2 kg.
+A 50% advance is required to confirm an order.
+Pickup from Warje is preferred, and delivery is available on request at extra cost.
+Orders and enquiries can be started at https://warmapron.com.
+
+## Pages
+
+- [Home](https://warmapron.com/): Cake designs, flavours, pricing tiers, pickup and delivery notes, and frequently asked questions.
+- [Order Form](https://warmapron.com/order.html): Request a made-to-order cake by choosing a design, size, flavour, date, and pickup or delivery option.

@@ -239,6 +239,8 @@
         const img = document.createElement("img");
         img.src = CONFIG.upiQrImagePath;
         img.alt = "Warm Apron UPI QR code";
+        img.width = 156;
+        img.height = 156;
         box.appendChild(img);
       });
     }
@@ -261,6 +263,8 @@
         const img = document.createElement("img");
         img.src = CONFIG.about.photo;
         img.alt = CONFIG.about.photoAlt || "Anjali in the Warm Apron home kitchen";
+        img.width = 480;
+        img.height = 600;
         tile.appendChild(img);
         photoSlot.appendChild(tile);
       }
@@ -610,6 +614,14 @@
     );
   }
 
+  function buildCakeAlt(item, suffix) {
+    var name = item && item.name ? item.name : "Custom Cake";
+    var tierDesc = item && item.tier === "custom"
+      ? "made-to-order custom cake"
+      : (item && item.tier === "premium" ? "premium home-baked cake" : "simple home-baked cake");
+    return name + (suffix ? (" — " + suffix) : "") + " — " + tierDesc + " by Warm Apron, Warje, Pune";
+  }
+
   /* ── Featured cake selector & block (Home) ──────────────── */
 
   function initFeaturedCake() {
@@ -654,7 +666,9 @@
       if (view && view.photo) {
         const img = document.createElement("img");
         img.src = view.photo;
-        img.alt = cakeName + " — " + view.label;
+        img.alt = buildCakeAlt(activeCake, view.label);
+        img.width = 480;
+        img.height = 600;
         mainSlot.setAttribute("aria-label", cakeName + " — " + view.label);
         mainSlot.appendChild(img);
       } else {
@@ -708,7 +722,9 @@
 
         const img = document.createElement("img");
         img.src = thumb.photo;
-        img.alt = thumb.label;
+        img.alt = cake.name + " — " + thumb.label;
+        img.width = 64;
+        img.height = 64;
         btn.appendChild(img);
 
         btn.addEventListener("click", function () {
@@ -751,7 +767,7 @@
 
       if (titleEl) titleEl.textContent = cake.name;
       var heroImg = document.getElementById("hero-cake-img");
-      if (heroImg && cake.photo) { heroImg.src = cake.photo; heroImg.alt = cake.name; }
+      if (heroImg && cake.photo) { heroImg.src = cake.photo; heroImg.alt = buildCakeAlt(cake); }
       var heroName = document.getElementById("hero-cake-name");
       if (heroName) heroName.textContent = cake.name;
       var heroBtn = document.getElementById("hero-order-btn");
@@ -809,6 +825,8 @@
           const img = document.createElement("img");
           img.src = cake.photo;
           img.alt = "";
+          img.width = 34;
+          img.height = 34;
           img.className = "cake-chip__img";
           chip.appendChild(img);
         }
@@ -975,9 +993,9 @@
       : ("½ kg " + formatInr(pHalf) + " / 1 kg " + formatInr(pFull));
 
     el.innerHTML =
-      "<p><strong>Simple flavours (½ kg " + formatInr(getOurTierPrice("simple", "half") || 500) + " / 1 kg " + formatInr(getOurTierPrice("simple", "full") || 1000) + "):</strong> " + groups.simple.join(", ") + ".</p>" +
-      "<p><strong>Premium flavours (" + premLabel + "):</strong> " + groups.premium.join(", ") + ".</p>" +
-      "<p><strong>Cheesecakes (6 inch fixed, " + formatInr(getOurTierPrice("cheesecake", "fixed") || 1400) + "):</strong> " + groups.cheesecake.join(", ") + ".</p>" +
+      "<p><strong>Simple flavours (½ kg " + formatInr(getOurTierPrice("simple", "half") || 500) + " / 1 kg " + formatInr(getOurTierPrice("simple", "full") || 1000) + "):</strong> " + groups.simple.join(", ") + ".</p>\n" +
+      "<p><strong>Premium flavours (" + premLabel + "):</strong> " + groups.premium.join(", ") + ".</p>\n" +
+      "<p><strong>Cheesecakes (6 inch fixed, " + formatInr(getOurTierPrice("cheesecake", "fixed") || 1400) + "):</strong> " + groups.cheesecake.join(", ") + ".</p>\n" +
       "<p><strong>Special / custom (price on enquiry):</strong> " + groups.enquiry.join(", ") + ".</p>";
   }
 
@@ -1000,7 +1018,9 @@
         const img = document.createElement("img");
         img.loading = "lazy";
         img.src = item.photo;
-        img.alt = item.name;
+        img.alt = item.alt || buildCakeAlt(item);
+        img.width = 400;
+        img.height = 500;
         tile.appendChild(img);
       } else {
         tile.setAttribute("role", "img");
@@ -1057,9 +1077,50 @@
     var specialsSection = document.getElementById("specials-section");
     if (!specials || !specials.length) {
       if (specialsSection) specialsSection.style.display = "none";
-    } else {
-      renderCatalogGrid("grid-specials", specials);
+      return;
     }
+
+    var SPECIALS_LIMIT = 8;
+    var activeTier = "all";
+    var expanded = false;
+    var filtersWrap = document.getElementById("catalog-filters");
+    var moreWrap = document.getElementById("catalog-more-wrap");
+    var moreBtn = document.getElementById("catalog-show-more");
+
+    function renderSpecials() {
+      var filtered = activeTier === "all"
+        ? specials
+        : specials.filter(function (item) { return item.tier === activeTier; });
+      var visible = expanded ? filtered : filtered.slice(0, SPECIALS_LIMIT);
+      renderCatalogGrid("grid-specials", visible);
+      if (moreWrap) {
+        moreWrap.hidden = expanded || filtered.length <= SPECIALS_LIMIT;
+      }
+    }
+
+    if (filtersWrap) {
+      filtersWrap.querySelectorAll(".filter-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          activeTier = chip.dataset.tier || "all";
+          expanded = false;
+          filtersWrap.querySelectorAll(".filter-chip").forEach(function (c) {
+            var active = c === chip;
+            c.classList.toggle("is-active", active);
+            c.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          renderSpecials();
+        });
+      });
+    }
+
+    if (moreBtn) {
+      moreBtn.addEventListener("click", function () {
+        expanded = true;
+        renderSpecials();
+      });
+    }
+
+    renderSpecials();
   }
 
   /* ── Home page: menu lead-time tabs (kept from v1) ──────── */
@@ -1102,11 +1163,12 @@
 
     const items = (CONFIG.catalog && CONFIG.catalog.ready48h) ? CONFIG.catalog.ready48h : [];
     const specials = (CONFIG.catalog && CONFIG.catalog.specials) ? CONFIG.catalog.specials : [];
-    const ownIdea = { name: "My own idea / reference", photo: null };
+    const ownIdea = { name: "My own idea / reference", photo: null, filterTier: "custom" };
     const allItems = items.concat(specials).concat([ownIdea]);
 
     const params    = new URLSearchParams(window.location.search);
     const cakeParam = params.get("cake");
+    const filtersWrap = document.getElementById("order-design-filters");
 
     function selectCard(card, item) {
       // Deselect all
@@ -1133,7 +1195,7 @@
       if (preview) {
         if (item.photo) {
           previewImg.src = item.photo;
-          previewImg.alt = item.name;
+          previewImg.alt = buildCakeAlt(item);
           previewImg.hidden = false;
         } else {
           previewImg.hidden = true;
@@ -1145,9 +1207,30 @@
       }
     }
 
+    function applyPickerFilter(tier) {
+      var cards = Array.from(grid.querySelectorAll(".design-card"));
+      cards.forEach(function (c) {
+        var matches = tier === "all" || c.dataset.tier === tier;
+        c.hidden = !matches;
+      });
+      var visibleCards = cards.filter(function (c) { return !c.hidden; });
+      var selectedVisible = visibleCards.find(function (c) {
+        return c.classList.contains("design-card--selected");
+      });
+      cards.forEach(function (c) {
+        c.setAttribute("tabindex", "-1");
+      });
+      if (selectedVisible) {
+        selectedVisible.setAttribute("tabindex", "0");
+      } else if (visibleCards.length) {
+        visibleCards[0].setAttribute("tabindex", "0");
+      }
+    }
+
     allItems.forEach(function (item, idx) {
       const card = document.createElement("div");
       card.className = "design-card";
+      card.dataset.tier = item.filterTier || item.tier || "all";
       card.setAttribute("role", "radio");
       card.setAttribute("aria-checked", "false");
       card.setAttribute("tabindex", idx === 0 ? "0" : "-1");
@@ -1156,7 +1239,9 @@
       if (item.photo) {
         const img = document.createElement("img");
         img.src  = item.photo;
-        img.alt  = item.name;
+        img.alt  = buildCakeAlt(item);
+        img.width = 400;
+        img.height = 500;
         img.className = "design-card__img";
         card.appendChild(img);
       } else {
@@ -1180,14 +1265,15 @@
         card.focus();
       });
 
-      // Keyboard: Space/Enter to select, arrows to move focus
+      // Keyboard: Space/Enter to select, arrows to move focus among visible cards
       card.addEventListener("keydown", function (e) {
         if (e.key === " " || e.key === "Enter") {
           e.preventDefault();
           selectCard(card, item);
         }
-        const cards = Array.from(grid.querySelectorAll(".design-card"));
+        const cards = Array.from(grid.querySelectorAll(".design-card:not([hidden])"));
         const i = cards.indexOf(card);
+        if (i === -1 || !cards.length) return;
         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
           e.preventDefault();
           const next = cards[(i + 1) % cards.length];
@@ -1207,6 +1293,20 @@
         selectCard(card, item);
       }
     });
+
+    if (filtersWrap) {
+      filtersWrap.querySelectorAll(".filter-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          var tier = chip.dataset.tier || "all";
+          filtersWrap.querySelectorAll(".filter-chip").forEach(function (c) {
+            var active = c === chip;
+            c.classList.toggle("is-active", active);
+            c.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          applyPickerFilter(tier);
+        });
+      });
+    }
   }
 
   /* ── Order form (keep all v1 behaviour) ─────────────────── */

@@ -2410,3 +2410,56 @@ small {
 
 .made-to-order-note{margin:.75rem 0 0;padding:.8rem 1rem;border-radius:10px;background:#FFF4E5;border:1px solid #E9C58A;font-size:.92rem}
 .made-to-order-note[hidden]{display:none}
+
+/* ── Catalogue & Design Picker Filter Chips ────────────────── */
+.catalog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 auto 1.5rem;
+  max-width: 100%;
+}
+
+.catalog-filters--picker {
+  justify-content: flex-start;
+  margin-bottom: 1rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border-dark);
+  border-radius: 999px;
+  background: var(--warm-white);
+  color: var(--cocoa);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-chip:hover,
+.filter-chip:focus-visible {
+  border-color: var(--terra-text);
+}
+
+.filter-chip.is-active {
+  background: var(--cocoa);
+  border-color: var(--cocoa);
+  color: var(--warm-white);
+}
+
+.catalog-more-wrap {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.catalog-more-wrap[hidden],
+.design-card[hidden] {
+  display: none;
+}

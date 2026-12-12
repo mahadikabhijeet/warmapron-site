@@ -70,7 +70,7 @@ const CONFIG = {
     { name: "Mango",                         tier: "simple"    },
     { name: "Mix Fruit",                     tier: "simple"    },
     { name: "Butter Scotch",                 tier: "simple"    },
-    { name: "Black Forest", tier: "simple",                  tier: "simple"    },
+    { name: "Black Forest",                  tier: "simple"    },
     { name: "White Forest",                  tier: "simple"    },
     // Premium tier
     { name: "Chocolate Truffle",             tier: "premium"   },
@@ -192,7 +192,7 @@ const CONFIG = {
       { name: "Red Drip Two-Tier", tier: "custom", photo: "images/red-drip-two-tier.jpg" },
       { name: "Chocolate Truffle Roses", tier: "premium", photo: "images/chocolate-truffle-roses.jpg" },
       { name: "Strawberry Glaze", tier: "simple", photo: "images/strawberry-glaze.jpg" },
-      { name: "Black Forest", photo: "images/black-forest.jpg" },
+      { name: "Black Forest", tier: "simple", photo: "images/black-forest.jpg" },
       { name: "Mirror Glaze", tier: "simple", photo: "images/mirror-glaze.jpg" },
       { name: "Cocoa Cream", tier: "premium", photo: "images/cocoa-cream.jpg" },
       { name: "Themed Two-Tier Cake", tier: "custom", photo: "images/special-two-tier-themed.jpg" },

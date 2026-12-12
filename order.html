@@ -3,12 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Place an Order — Warm Apron</title>
+  <title>Order a Made-to-Order Cake — Warm Apron, Warje, Pune</title>
   <meta name="description"
-    content="Order a custom home-baked cake from Warm Apron, Warje, Pune. Fill in your occasion, date, flavour and design idea." />
+    content="Order a custom made-to-order cake from Warm Apron, a home bakery in Warje, Pune. Usually 24 hours' notice, simple from ₹500 (1/2 kg), premium from ₹650, 50% advance." />
   <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://warmapron.com/order.html" />
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%233B2A20'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='16' fill='%23FBF5EC'%3EWA%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
+  <!-- Open Graph & Twitter -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Warm Apron" />
+  <meta property="og:url" content="https://warmapron.com/order.html" />
+  <meta property="og:title" content="Order a Made-to-Order Cake — Warm Apron, Warje, Pune" />
+  <meta property="og:description"
+    content="Order a custom made-to-order cake from Warm Apron, a home bakery in Warje, Pune. Usually 24 hours' notice, simple from ₹500 (1/2 kg), premium from ₹650, 50% advance." />
+  <meta property="og:image" content="https://warmapron.com/images/christmas-drip.jpg" />
+  <meta property="og:image:alt" content="Christmas Drip Cake — made-to-order cake by Warm Apron in Warje, Pune" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Order a Made-to-Order Cake — Warm Apron, Warje, Pune" />
+  <meta name="twitter:description"
+    content="Order a custom made-to-order cake from Warm Apron, a home bakery in Warje, Pune. Usually 24 hours' notice, simple from ₹500 (1/2 kg), premium from ₹650, 50% advance." />
+  <meta name="twitter:image" content="https://warmapron.com/images/christmas-drip.jpg" />
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -165,6 +181,13 @@
             Photo cake, fondant cake, or bigger sizes? Price confirmed on WhatsApp.
           </p>
 
+          <div class="catalog-filters catalog-filters--picker" id="order-design-filters" role="group" aria-label="Filter cake designs by tier">
+            <button type="button" class="filter-chip is-active" data-tier="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-chip" data-tier="simple" aria-pressed="false">Simple</button>
+            <button type="button" class="filter-chip" data-tier="premium" aria-pressed="false">Premium</button>
+            <button type="button" class="filter-chip" data-tier="custom" aria-pressed="false">Made to order</button>
+          </div>
+
           <!-- Design picker grid (populated by app.js from CONFIG.catalog.ready48h) -->
           <div class="design-picker"
                role="radiogroup"
@@ -176,7 +199,7 @@
 
           <!-- Large preview panel (shown when a card is selected) -->
           <div class="design-preview" id="design-preview" aria-live="polite" aria-atomic="true" hidden>
-            <img id="design-preview-img" src="" alt="" />
+            <img id="design-preview-img" src="" alt="" width="400" height="500" />
             <p id="design-preview-name" class="design-preview__name"></p>
           </div>
 
@@ -262,7 +285,7 @@
             <div class="field--hint">Nothing is uploaded — the photo stays on your device. After you place the order, attach it in the WhatsApp chat that opens.</div>
             <!-- Local thumbnail shown by app.js using URL.createObjectURL -->
             <div class="ref-thumb-wrap" id="ref-thumb-wrap" hidden>
-              <img id="ref-thumb" src="" alt="Your reference photo preview" class="ref-thumb" />
+              <img id="ref-thumb" src="" alt="Your reference photo preview" class="ref-thumb" width="160" height="160" />
             </div>
           </div>
 
