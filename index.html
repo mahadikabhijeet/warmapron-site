@@ -6,7 +6,7 @@
   <title>Warm Apron — Home Bakery in Warje, Pune | Made-to-Order Cakes</title>
   <meta name="description"
     content="Warm Apron is a home bakery in Warje, Pune offering cakes made to order with usually 24 hours' notice. Simple cakes from ₹500 (1/2 kg), premium from ₹650, 50% advance." />
-  <meta name="robots" content="noindex, nofollow" />
+  <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://warmapron.com/" />
 
   <!-- Open Graph & Twitter -->
@@ -624,9 +624,9 @@
             <div class="visit-card__actions">
               <a href="#" id="whatsapp-contact-link" class="btn btn--primary js-whatsapp-link"
                  target="_blank" rel="noopener noreferrer">WhatsApp</a>
-              <a href="https://instagram.com/" id="visit-instagram-link" class="btn btn--outline"
+              <a href="https://instagram.com/" id="visit-instagram-link" class="btn btn--outline" style="display:none"
                  target="_blank" rel="noopener noreferrer">
-                <span id="instagram-handle-display">@TODO</span>
+                <span id="instagram-handle-display"></span>
               </a>
             </div>
             <p class="reassurance-note">No payment now. We confirm the design and price on WhatsApp first.</p>
@@ -634,12 +634,12 @@
         </div>
 
         <!-- UPI advance payment block -->
-        <div class="upi-block">
+        <div class="upi-block" style="display:none">
           <h3>Pay advance via UPI</h3>
           <div class="upi-block__qr" id="home-upi-qr" role="img" aria-label="UPI QR code — scan to pay advance">
             <span>UPI QR<br>coming soon</span>
           </div>
-          <p class="upi-block__id">UPI ID: <strong id="upi-id-display">TODO@upi</strong></p>
+          <p class="upi-block__id">UPI ID: <strong id="upi-id-display"></strong></p>
           <small>Only pay after Anjali confirms your order and quote on WhatsApp.</small>
         </div>
       </div>
@@ -762,7 +762,7 @@
 
     <div class="site-footer__legal">
       &copy; <span id="footer-year"></span> Warm Apron &middot; Warje, Pune &middot;
-      <span id="footer-fssai-wrap" hidden>FSSAI Reg. No. <span id="footer-fssai">TODO-FSSAI-NUMBER</span> &middot;</span>
+      <span id="footer-fssai-wrap" hidden>FSSAI Reg. No. <span id="footer-fssai"></span> &middot;</span>
       No health claims. All prices confirmed at order.
     </div>
   </footer>

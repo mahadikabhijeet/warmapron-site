@@ -1,2 +1,5 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /design.html
+
+Sitemap: https://warmapron.com/sitemap.xml

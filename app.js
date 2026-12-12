@@ -1983,15 +1983,12 @@ document.addEventListener("DOMContentLoaded", function () {
   setTimeout(function () {
     var fs = document.getElementById("footer-fssai");
     var wrap = document.getElementById("footer-fssai-wrap");
-    if (fs && wrap && fs.textContent.indexOf("TODO") === -1) wrap.hidden = false;
+    function real(el) { var t = el ? el.textContent.trim() : ""; return t !== "" && t !== "@" && t.indexOf("TODO") === -1; }
+    if (wrap && real(fs)) wrap.hidden = false;
     var ig = document.getElementById("instagram-handle-display");
-    if (ig && ig.textContent.indexOf("TODO") !== -1) {
-      var a = ig.closest("a"); if (a) a.style.display = "none";
-    }
+    if (ig) { var a = ig.closest("a"); if (a) a.style.display = real(ig) ? "" : "none"; }
     var upi = document.getElementById("upi-id-display");
-    if (upi && upi.textContent.indexOf("TODO") !== -1) {
-      var blk = upi.closest(".upi-block"); if (blk) blk.style.display = "none";
-    }
+    if (upi) { var blk = upi.closest(".upi-block"); if (blk) blk.style.display = real(upi) ? "" : "none"; }
   }, 0);
 });
 
