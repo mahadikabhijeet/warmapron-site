@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Place an Order — Warm Apron</title>
+  <meta name="description"
+    content="Order a custom home-baked cake from Warm Apron, Warje, Pune. Fill in your occasion, date, flavour and design idea." />
+  <meta name="robots" content="index, follow" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%233B2A20'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='16' fill='%23FBF5EC'%3EWA%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ── Announcement Bar ───────────────────────────────────── -->
+  <div class="announcement-bar" role="region" aria-label="Announcement">
+    <p id="announcement-text">Home-baked to order &middot; Warje, Pune</p>
+  </div>
+
+  <!-- ── Header ─────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="site-header__top">
+      <div class="site-header__left">
+        <button type="button" class="icon-btn menu-toggle" id="drawer-open-btn"
+                aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <a href="index.html" class="site-header__logo" aria-label="Warm Apron home">Warm Apron</a>
+
+      <div class="site-header__right">
+        <a href="#" id="header-whatsapp-link" class="icon-btn js-whatsapp-link"
+           aria-label="Message Warm Apron on WhatsApp" target="_blank" rel="noopener noreferrer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true" focusable="false">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <ul class="site-nav__list" role="list">
+        <li><a href="index.html" class="site-nav__link">Home</a></li>
+
+        <li class="nav-dropdown" id="nav-order-dropdown">
+          <button type="button" class="site-nav__dropdown-btn"
+                  aria-expanded="false" aria-controls="order-dropdown-menu">
+            Order
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor"
+                 stroke-width="1.5" aria-hidden="true" focusable="false">
+              <path d="M2.5 4.5L6 8l3.5-3.5" />
+            </svg>
+          </button>
+          <ul id="order-dropdown-menu" class="nav-dropdown__menu" role="list">
+            <li><a href="index.html#ready-48h">Ready in 24 h</a></li>
+            <li><a href="index.html#custom-5day">Signature cakes</a></li>
+            <li><a href="order.html" aria-current="page">Place an order form</a></li>
+          </ul>
+        </li>
+
+        <li id="nav-design-link"><a href="design.html" class="site-nav__link">Custom Design</a></li>
+        <li><a href="index.html#how-to-order" class="site-nav__link">How It Works</a></li>
+        <li><a href="index.html#about" class="site-nav__link">About</a></li>
+        <li><a href="index.html#visit" class="site-nav__link">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Mobile slide-in drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobile menu" aria-hidden="true">
+    <div class="mobile-drawer__head">
+      <span class="mobile-drawer__brand">Warm Apron</span>
+      <button type="button" class="icon-btn" id="drawer-close-btn" aria-label="Close menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <ul class="mobile-drawer__list" role="list">
+      <li><a href="index.html">Home</a></li>
+      <li>
+        <a href="order.html">Order</a>
+        <ul class="mobile-drawer__sub" role="list">
+          <li><a href="index.html#ready-48h">Ready in 24 h</a></li>
+          <li><a href="index.html#custom-5day">Signature cakes</a></li>
+          <li><a href="order.html">Order form</a></li>
+        </ul>
+      </li>
+      <li id="mobile-nav-design-link"><a href="design.html">Custom Design</a></li>
+      <li><a href="index.html#how-to-order">How It Works</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#visit">Contact</a></li>
+    </ul>
+
+    <div class="mobile-drawer__cta">
+      <a href="order.html" class="btn btn--primary btn--full">Order a Cake</a>
+      <a href="#" class="btn btn--outline btn--full js-whatsapp-link"
+         target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
+    </div>
+  </aside>
+
+  <!-- ── Page Header ────────────────────────────────────────── -->
+  <section class="page-header">
+    <div class="page-header__inner">
+      <h1>Place an order</h1>
+      <p>
+        Fill in your 6 details below — Anjali will confirm availability and exact pricing
+        on WhatsApp before you pay anything.
+      </p>
+
+      <div class="cutoff-banner">
+        Pay 50% advance to confirm your order. The rest is paid at pickup.
+        Delivery, if you want it, is extra and we will quote it on WhatsApp.
+        Usually 24 hours' notice. Need it sooner? Send your details anyway and we will check if we can make it.
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Main ───────────────────────────────────────────────── -->
+  <main id="main-content" class="order-page">
+    <div class="container">
+
+      <!-- Status message (shown after submit) -->
+      <div id="form-status" class="form-status" role="alert" aria-live="polite"></div>
+
+      <!-- ── Order form ──────────────────────────────────────── -->
+      <form id="order-form" class="form-card" novalidate aria-label="Order form">
+
+        <!-- SECTION 1: Cake details -->
+        <fieldset class="form-section">
+          <legend class="form-section__title">Cake details</legend>
+
+          <!-- Occasion -->
+          <div class="field" id="field-occasion">
+            <label for="occasion">Occasion <span aria-hidden="true" style="color:var(--terra-text)">*</span></label>
+            <input type="text" id="occasion" name="occasion"
+                   placeholder="e.g. Birthday, Anniversary, Baby shower"
+                   required maxlength="120"
+                   autocomplete="off" />
+            <div class="field--error" id="err-occasion">Please enter the occasion.</div>
+          </div>
+
+          <!-- Date needed -->
+          <div class="field" id="field-date">
+            <label for="date-needed">Date needed <span aria-hidden="true" style="color:var(--terra-text)">*</span></label>
+            <input type="date" id="date-needed" name="date-needed" required />
+            <div class="field--hint">
+              We usually need 24 hours. Earliest usual date:
+              <strong id="min-date-display"></strong>.
+            </div>
+            <div class="cutoff-notice" id="cutoff-notice" role="status">
+              That is under our usual 24 hours. You can still send it. A cake takes about
+              4 hours to make, so we will check on WhatsApp if we can fit it in.
+            </div>
+            <div class="field--error" id="err-date">Please choose a valid date.</div>
+          </div>
+
+          <!-- Servings / size -->
+          <div class="field" id="field-servings">
+            <label for="servings">Servings / size <span aria-hidden="true" style="color:var(--terra-text)">*</span></label>
+            <select id="servings" name="servings" required>
+              <option value="">&mdash; Select &mdash;</option>
+              <!-- Options populated by app.js from CONFIG.servingOptions -->
+            </select>
+            <div class="field--error" id="err-servings">Please select a size.</div>
+          </div>
+
+          <!-- Flavour -->
+          <div class="field" id="field-flavour">
+            <label for="flavour">Flavour <span aria-hidden="true" style="color:var(--terra-text)">*</span></label>
+            <select id="flavour" name="flavour" required>
+              <option value="">&mdash; Select &mdash;</option>
+              <!-- Options populated by app.js from CONFIG.flavours -->
+            </select>
+            <div class="field--hint">
+              Want a different flavour? Mention it in the design idea box below.
+            </div>
+            <div class="field--error" id="err-flavour">Please select a flavour.</div>
+          </div>
+
+          <!-- Design idea -->
+          <div class="field">
+            <label for="design-idea">Design idea</label>
+            <textarea id="design-idea" name="design-idea"
+                      placeholder="Describe your vision — colours, theme, writing on the cake…"
+                      maxlength="500" rows="3"></textarea>
+            <div class="field--hint">Optional. We'll suggest options on WhatsApp if you're unsure.</div>
+          </div>
+
+          <!-- Design photo URL -->
+          <div class="field">
+            <label for="design-photo-url">Design reference photo (link)</label>
+            <input type="url" id="design-photo-url" name="design-photo-url"
+                   placeholder="Paste a Google Drive / Google Photos link"
+                   autocomplete="off" />
+            <div class="field--hint">
+              Optional. Upload a reference image to Google Drive or Photos and paste the shareable link here.
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- SECTION 2: Pickup / delivery -->
+        <fieldset class="form-section">
+          <legend class="form-section__title">Pickup or delivery</legend>
+
+          <div class="field" id="field-delivery">
+            <label for="delivery-area">Pickup or delivery area <span aria-hidden="true" style="color:var(--terra-text)">*</span></label>
+            <select id="delivery-area" name="delivery-area" required>
+              <option value="">&mdash; Select &mdash;</option>
+              <!-- Options populated by app.js from CONFIG.deliveryAreas -->
+            </select>
+            <div class="field--hint" id="delivery-charge-hint">
+              Pickup from our Warje kitchen is preferred and free. Delivery is on request and not included in the price: we book a rider and tell you the cost on WhatsApp.
+              <!-- TODO: add delivery charge info once confirmed -->
+            </div>
+            <div class="field--error" id="err-delivery">Please select pickup or delivery area.</div>
+          </div>
+        </fieldset>
+
+        <!-- SECTION 3: Gift toggle -->
+        <fieldset class="form-section">
+          <legend class="form-section__title">Is this a gift?</legend>
+
+          <label class="gift-toggle-label">
+            <input type="checkbox" id="is-gift" name="is-gift" />
+            Yes, this is a gift for someone else
+          </label>
+
+          <div class="gift-fields" id="gift-fields" aria-live="polite">
+            <div class="field">
+              <label for="gift-receiver-name">Receiver's name <span aria-hidden="true" style="color:var(--terra-text)">*</span></label>
+              <input type="text" id="gift-receiver-name" name="gift-receiver-name"
+                     placeholder="Name on the cake or gift" maxlength="80"
+                     autocomplete="name" />
+              <div class="field--error" id="err-gift-name">Please enter the receiver's name.</div>
+            </div>
+
+            <div class="field">
+              <label for="gift-receiver-phone">Receiver's phone (for delivery)</label>
+              <input type="tel" id="gift-receiver-phone" name="gift-receiver-phone"
+                     placeholder="10-digit mobile number"
+                     pattern="[6-9][0-9]{9}"
+                     autocomplete="tel" />
+              <div class="field--hint">Optional. Needed if we're delivering directly to the receiver.</div>
+            </div>
+
+            <div class="field">
+              <label for="gift-message">Gift message</label>
+              <textarea id="gift-message" name="gift-message"
+                        placeholder="A short message to write on the card (optional)"
+                        maxlength="200" rows="2"></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- SECTION 4: Your details -->
+        <fieldset class="form-section">
+          <legend class="form-section__title">Your details</legend>
+
+          <div class="field" id="field-customer-name">
+            <label for="customer-name">Your name <span aria-hidden="true" style="color:var(--terra-text)">*</span></label>
+            <input type="text" id="customer-name" name="customer-name"
+                   placeholder="Your full name"
+                   required maxlength="80"
+                   autocomplete="name" />
+            <div class="field--error" id="err-cname">Please enter your name.</div>
+          </div>
+
+          <div class="field" id="field-customer-phone">
+            <label for="customer-phone">Your WhatsApp number <span aria-hidden="true" style="color:var(--terra-text)">*</span></label>
+            <input type="tel" id="customer-phone" name="customer-phone"
+                   placeholder="10-digit mobile number"
+                   required pattern="[6-9][0-9]{9}"
+                   autocomplete="tel" />
+            <div class="field--hint">We'll confirm your order and quote on this number.</div>
+            <div class="field--error" id="err-cphone">Please enter a valid 10-digit mobile number.</div>
+          </div>
+        </fieldset>
+
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:1.25rem;">
+          Your details are only used to coordinate this order. We never share them with anyone.
+        </p>
+
+        <button type="submit" class="btn btn--primary btn--full btn--lg">
+          Submit &amp; Open WhatsApp
+        </button>
+
+        <p style="font-size:0.8rem; color:var(--muted); text-align:center; margin-top:0.75rem;">
+          Submitting saves your request and opens WhatsApp with your order details pre-filled.
+        </p>
+
+      </form>
+
+      <!-- Confirmation panel (hidden until form is submitted) -->
+      <div id="confirmation-panel" class="confirmation-panel" style="display:none;" aria-live="polite">
+
+        <div class="conf-header">
+          <svg class="conf-header__icon" width="28" height="28" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <h2 class="conf-header__title">Order request sent</h2>
+          <p class="conf-header__sub">Your order ID: <strong id="conf-order-id"></strong></p>
+        </div>
+
+        <!-- Summary -->
+        <div class="conf-section">
+          <h3 class="conf-section__title">Your order summary</h3>
+          <dl class="conf-dl">
+            <dt>Occasion</dt><dd id="conf-occasion"></dd>
+            <dt>Date needed</dt><dd id="conf-date"></dd>
+            <dt>Size</dt><dd id="conf-size"></dd>
+            <dt>Flavour</dt><dd id="conf-flavour"></dd>
+            <dt>Pickup / delivery</dt><dd id="conf-delivery"></dd>
+          </dl>
+        </div>
+
+        <!-- Price breakdown (hidden when price is unknown) -->
+        <div id="conf-price-row" class="conf-section">
+          <h3 class="conf-section__title">Price &amp; advance</h3>
+          <dl class="conf-dl conf-dl--price">
+            <dt>Total price</dt><dd id="conf-price"></dd>
+            <dt>50% advance</dt><dd id="conf-advance"></dd>
+            <dt>Balance</dt><dd id="conf-balance"></dd>
+          </dl>
+        </div>
+
+        <!-- Unknown price message (shown when price cannot be determined) -->
+        <div id="conf-price-unknown-row" class="conf-section conf-price-unknown" style="display:none;">
+          <p>Anjali will confirm the price and the advance amount on WhatsApp.</p>
+        </div>
+
+        <!-- QR section -->
+        <div id="conf-qr-section" class="conf-section conf-qr-section">
+          <h3 class="conf-section__title">Pay the advance</h3>
+
+          <p class="conf-qr-note">
+            <strong>Only pay after Anjali confirms your order and quote on WhatsApp.</strong>
+            Pickup is preferred. Delivery is extra — we quote it on WhatsApp.
+          </p>
+
+          <!-- Price unknown: WhatsApp note, no QR -->
+          <div id="conf-qr-price-unknown" style="display:none;" class="conf-coming-soon">
+            <p>Anjali will confirm the price and the advance amount on WhatsApp.</p>
+          </div>
+
+          <!-- TODO UPI: amount + coming-soon message, no QR -->
+          <div id="conf-todo-upi-note" style="display:none;" class="conf-coming-soon">
+            <p>Advance due: <strong id="conf-todo-advance-amount"></strong></p>
+            <p>Order ID: <strong id="conf-todo-order-id"></strong></p>
+            <p>UPI details coming soon: Anjali will send the payment details on WhatsApp.</p>
+          </div>
+
+          <!-- Real UPI: QR + Pay button -->
+          <div id="conf-qr-container" class="conf-qr-box" style="display:none;" role="img" aria-label="UPI QR code — scan to pay advance"></div>
+          <p id="conf-qr-amount-label" class="conf-qr-label"></p>
+          <a id="conf-upi-pay-btn" href="#" class="btn btn--terra btn--full conf-upi-btn" style="display:none;"
+             target="_blank" rel="noopener noreferrer">Pay advance with UPI app</a>
+        </div>
+
+      </div>
+      <!-- /confirmation-panel -->
+
+    </div>
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────── -->
+  <footer class="site-footer" aria-label="Site footer">
+    <div class="site-footer__inner">
+      <div>
+        <p class="site-footer__brand">Warm Apron</p>
+        <p class="site-footer__tagline">Home-baked cakes made for your day &middot; Warje, Pune.</p>
+        <div class="footer-social" aria-label="Social links">
+          <a href="https://instagram.com/" id="footer-instagram-link"
+             aria-label="Warm Apron on Instagram" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" aria-hidden="true" focusable="false">
+              <rect x="2" y="2" width="20" height="20" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a href="https://facebook.com/" id="footer-facebook-link"
+             aria-label="Warm Apron on Facebook" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" aria-hidden="true" focusable="false">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+            </svg>
+          </a>
+          <a href="#" id="footer-whatsapp-link" class="js-whatsapp-link"
+             aria-label="Warm Apron on WhatsApp" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.7" aria-hidden="true" focusable="false">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <p class="site-footer__heading">Menu &amp; Ordering</p>
+        <ul class="site-footer__links" role="list">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#ready-48h">Ready in 24 hours</a></li>
+          <li><a href="index.html#custom-5day">Signature cakes</a></li>
+          <li><a href="order.html">Place an order</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="site-footer__heading">Information</p>
+        <ul class="site-footer__links" role="list">
+          <li><a href="index.html#how-to-order">How it works</a></li>
+          <li><a href="index.html#transparency">What we do &amp; don't</a></li>
+          <li><a href="index.html#about">About Anjali</a></li>
+          <li><a href="index.html#visit">Visit &amp; pickup</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__legal">
+      &copy; <span id="footer-year"></span> Warm Apron &middot; Warje, Pune &middot;
+      <span id="footer-fssai-wrap" hidden>FSSAI Reg. No. <span id="footer-fssai">TODO-FSSAI-NUMBER</span> &middot;</span>
+      No health claims. All prices confirmed at order.
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="js/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
