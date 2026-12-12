@@ -230,7 +230,7 @@ const CONFIG = {
 
   // ── Analytics — IDs only; never secret keys ───────────────────────────────
   clarityProjectId: "TODO_CLARITY_ID",  // TODO: get from clarity.microsoft.com
-  ga4MeasurementId: "G-XXXXXXXXXX",     // TODO: get from Google Analytics 4
+  ga4MeasurementId: "G-EKZ27WRJFD",
 
   // ── Google Apps Script web app URL (order form receiver) ──────────────────
   // After deploying apps-script.gs, paste the /exec URL here.

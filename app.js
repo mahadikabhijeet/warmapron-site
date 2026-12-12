@@ -128,7 +128,18 @@
 
   /* ── Analytics initialisation ───────────────────────────── */
 
+  /* Events only: never pass names, phone numbers or order text. */
+  function track(name) {
+    if (window.gtag) window.gtag("event", name);
+    if (window.clarity) window.clarity("event", name);
+  }
+
   function initAnalytics() {
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest('a[href*="wa.me"], #conf-send-open')) track("whatsapp_click");
+    });
+    document.querySelectorAll("form").forEach(function (f) { f.setAttribute("data-clarity-mask", "true"); });
+
     // Microsoft Clarity
     if (CONFIG.clarityProjectId && CONFIG.clarityProjectId !== "TODO_CLARITY_ID") {
       (function (c, l, a, r, i, t, y) {
@@ -1812,14 +1823,15 @@
       '<h3 class="conf-section__title">Send your order to Anjali</h3>' +
       '<p>Your order reaches us only when the WhatsApp message is sent.</p>' +
       '<div class="conf-send__actions">' +
-        '<a class="btn btn--primary" id="conf-send-open" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>' +
+        '<button type="button" class="btn btn--primary" id="conf-send-open">Open WhatsApp</button>' +
         '<button type="button" class="btn btn--outline" id="conf-send-copy">Copy order text</button>' +
       '</div>' +
       '<div class="conf-send__qr"><p>On a computer without WhatsApp? Scan this with your phone camera.</p><div id="conf-send-qr"></div></div>';
 
     var header = panel.querySelector(".conf-header");
     panel.insertBefore(box, header ? header.nextSibling : panel.firstChild);
-    box.querySelector("#conf-send-open").href = url;
+    box.querySelector("#conf-send-open").addEventListener("click", function () { window.open(url, "_blank", "noopener"); });
+    panel.setAttribute("data-clarity-mask", "true"); // customer details are not recorded
     renderQrSvg(box.querySelector("#conf-send-qr"), url);
 
     var copy = box.querySelector("#conf-send-copy");
@@ -1850,6 +1862,7 @@
     // Show confirmation panel with pricing + QR
     showConfirmationPanel(data, orderId);
     showSendOptions(data, orderId);
+    track("order_submitted");
 
     setTimeout(function () {
       openWhatsApp(buildWhatsAppMessage(data));
