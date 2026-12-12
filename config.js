@@ -97,7 +97,10 @@ const CONFIG = {
     "1/2 kg premium flavours: ₹650",
     "1 kg premium flavours: ₹1,300",
     "6 inch cheesecake: ₹1,400",
-    "Bigger or tiered: ask us for a price",
+    "1.5 kg: price on WhatsApp",
+    "2 kg: price on WhatsApp",
+    "3 kg or more: price on WhatsApp",
+    "Tiered cake: price on WhatsApp",
   ],
 
   // ── Delivery areas ────────────────────────────────────────────────────────
