@@ -48,12 +48,23 @@ const CONFIG = {
     minimumOrder: null,     // TODO: minimum order value or weight
   },
 
-  // ── Flavours (shown in featured block & order form dropdown) ──────────────
+  // ── Flavours — each entry is {name, tier} where tier is 'plain' or 'choc'.
+  // 'plain' maps to the non-chocolate price tier; 'choc' maps to the chocolate tier.
+  // Keep in sync with prices.tiers below.
   flavours: [
-    // TODO: Anjali to confirm the full flavour list; only what is known is listed
-    "Pineapple",
-    "Chocolate",
-    "Other non-chocolate (tell us on WhatsApp)",
+    { name: "Vanilla",             tier: "plain" },
+    { name: "Strawberry",          tier: "plain" },
+    { name: "Pineapple",           tier: "plain" },
+    { name: "Mango",               tier: "plain" },
+    { name: "Mix Fruit",           tier: "plain" },
+    { name: "Butter Scotch",       tier: "plain" },
+    { name: "Rasmalai",            tier: "plain" },
+    { name: "Black Forest",        tier: "choc"  },
+    { name: "White Forest",        tier: "choc"  },
+    { name: "Chocolate",           tier: "choc"  },
+    { name: "Dark Chocolate",      tier: "choc"  },
+    { name: "Chocolate Truffle",   tier: "choc"  },
+    { name: "Other (tell us)",     tier: null    },
   ],
 
   // ── Serving/size options ──────────────────────────────────────────────────
@@ -81,18 +92,19 @@ const CONFIG = {
     thumbnails: [
       // Drop real image paths here (e.g. "images/featured-1.jpg") when ready
       { label: "Front view", photo: "images/pineapple.jpg" },
-      { label: "Top detail", photo: null },  // TODO
-      { label: "Slice view", photo: null },  // TODO
-      { label: "Packaging", photo: null },   // TODO
+      { label: "Top view", photo: "images/pineapple-top.jpg" },
+      { label: "Side view", photo: "images/pineapple-side.jpg" },
     ],
   },
 
   // ── Catalog grids (drop real photo paths in `photo` when ready) ───────────
   catalog: {
     ready48h: [
-      { name: "Pineapple Cake", priceLabel: "From ₹500", photo: "images/pineapple.jpg" },
-      { name: "Christmas Drip Cake", priceLabel: "From ₹500", photo: "images/christmas-drip.jpg" },
-      { name: "Pink Bow Cake", priceLabel: "From ₹500", photo: "images/pink-bow.jpg" }, // TODO: Anjali to confirm flavour/price
+      { name: "Pineapple Cake",       priceLabel: "From ₹500", photo: "images/pineapple-side.jpg"       },
+      { name: "Christmas Drip Cake",  priceLabel: "From ₹500", photo: "images/christmas-drip-side.jpg"  },
+      { name: "Pink Bow Cake",        priceLabel: "From ₹500", photo: "images/pink-bow-side.jpg"        },
+      { name: "Pink Rosette Cake",    priceLabel: "From ₹500", photo: "images/pink-rosette.jpg"         },
+      { name: "Orange Rose Cake",     priceLabel: "From ₹500", photo: "images/orange-roses.jpg"         },
     ],
     custom5day: [
       { name: "TODO Custom Cake 1", priceLabel: "From ₹ TODO", photo: null }, // TODO

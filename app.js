@@ -86,11 +86,18 @@
       `Date needed: ${data.dateNeeded || "—"}`,
       `Servings / size: ${data.servings || "—"}`,
       `Flavour: ${data.flavour || "—"}`,
-      `Design idea: ${data.designIdea || "—"}`,
+      `Design: ${data.design || "—"}`,
     ];
 
-    if (data.designPhotoUrl) {
-      lines.push(`Design reference: ${data.designPhotoUrl}`);
+    if (data.designIdea) {
+      lines.push(`Customisation: ${data.designIdea}`);
+    }
+
+    // Reference: prefer the link; if no link but a file was selected, tell Anjali to expect a photo
+    if (data.refLink) {
+      lines.push(`Reference: ${data.refLink}`);
+    } else if (data.hasRefImage) {
+      lines.push("Reference: I will attach a photo in this chat");
     }
 
     lines.push(`Pickup / delivery: ${data.delivery || "—"}`);
@@ -439,9 +446,10 @@
     const flavourSelect = document.getElementById("featured-flavour");
     if (flavourSelect && CONFIG.flavours) {
       CONFIG.flavours.forEach(function (f) {
+        var name = (typeof f === "object") ? f.name : f;
         const opt = document.createElement("option");
-        opt.value = f;
-        opt.textContent = f;
+        opt.value = name;
+        opt.textContent = name;
         flavourSelect.appendChild(opt);
       });
     }
@@ -550,24 +558,167 @@
     });
   }
 
+  /* ── Design picker (Order form) ─────────────────────────── */
+
+  /**
+   * Build the design picker grid from CONFIG.catalog.ready48h plus a "My own idea" card.
+   * Cards use role=radio semantics (the grid is role=radiogroup).
+   * Selecting a card: highlights it, shows preview panel, writes name to hidden input.
+   * ?cake=<name> in the URL pre-selects a card on page load.
+   */
+  function initDesignPicker() {
+    const grid = document.getElementById("design-picker-grid");
+    if (!grid) return;
+
+    const hiddenInput = document.getElementById("design-selected");
+    const preview     = document.getElementById("design-preview");
+    const previewImg  = document.getElementById("design-preview-img");
+    const previewName = document.getElementById("design-preview-name");
+
+    const items = (CONFIG.catalog && CONFIG.catalog.ready48h) ? CONFIG.catalog.ready48h : [];
+    const ownIdea = { name: "My own idea / reference", photo: null };
+    const allItems = items.concat([ownIdea]);
+
+    const params    = new URLSearchParams(window.location.search);
+    const cakeParam = params.get("cake");
+
+    function selectCard(card, item) {
+      // Deselect all
+      grid.querySelectorAll(".design-card").forEach(function (c) {
+        c.classList.remove("design-card--selected");
+        c.setAttribute("aria-checked", "false");
+        c.setAttribute("tabindex", "-1");
+      });
+
+      card.classList.add("design-card--selected");
+      card.setAttribute("aria-checked", "true");
+      card.setAttribute("tabindex", "0");
+
+      if (hiddenInput) hiddenInput.value = item.name;
+
+      // Show preview panel
+      if (preview) {
+        if (item.photo) {
+          previewImg.src = item.photo;
+          previewImg.alt = item.name;
+          previewImg.hidden = false;
+        } else {
+          previewImg.hidden = true;
+          previewImg.src = "";
+          previewImg.alt = "";
+        }
+        if (previewName) previewName.textContent = item.name;
+        preview.hidden = false;
+      }
+    }
+
+    allItems.forEach(function (item, idx) {
+      const card = document.createElement("div");
+      card.className = "design-card";
+      card.setAttribute("role", "radio");
+      card.setAttribute("aria-checked", "false");
+      card.setAttribute("tabindex", idx === 0 ? "0" : "-1");
+      card.setAttribute("aria-label", item.name);
+
+      if (item.photo) {
+        const img = document.createElement("img");
+        img.src  = item.photo;
+        img.alt  = item.name;
+        img.className = "design-card__img";
+        card.appendChild(img);
+      } else {
+        // "My own idea" placeholder
+        const placeholder = document.createElement("div");
+        placeholder.className = "design-card__placeholder";
+        placeholder.setAttribute("aria-hidden", "true");
+        placeholder.innerHTML =
+          '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
+        card.appendChild(placeholder);
+      }
+
+      const label = document.createElement("span");
+      label.className = "design-card__label";
+      label.textContent = item.name;
+      card.appendChild(label);
+
+      // Click
+      card.addEventListener("click", function () {
+        selectCard(card, item);
+        card.focus();
+      });
+
+      // Keyboard: Space/Enter to select, arrows to move focus
+      card.addEventListener("keydown", function (e) {
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          selectCard(card, item);
+        }
+        const cards = Array.from(grid.querySelectorAll(".design-card"));
+        const i = cards.indexOf(card);
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          e.preventDefault();
+          const next = cards[(i + 1) % cards.length];
+          next.focus();
+        }
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          const prev = cards[(i - 1 + cards.length) % cards.length];
+          prev.focus();
+        }
+      });
+
+      grid.appendChild(card);
+
+      // Pre-select from URL param
+      if (cakeParam && item.name.toLowerCase() === cakeParam.toLowerCase()) {
+        selectCard(card, item);
+      }
+    });
+  }
+
   /* ── Order form (keep all v1 behaviour) ─────────────────── */
 
   function initOrderForm() {
     const form = document.getElementById("order-form");
     if (!form) return;
 
-    // Populate flavour dropdown
+    // ── Design picker
+    initDesignPicker();
+
+    // ── Populate flavour dropdown from {name, tier} objects
+    // Plain flavours first (optgroup), then chocolate (optgroup)
     const flavourSelect = document.getElementById("flavour");
     if (flavourSelect && CONFIG.flavours && CONFIG.flavours.length) {
+      const plainGroup = document.createElement("optgroup");
+      plainGroup.label = "Plain flavours (½ kg ₹500 / 1 kg ₹1,000)";
+
+      const chocGroup = document.createElement("optgroup");
+      chocGroup.label = "Chocolate flavours (½ kg ₹650 / 1 kg ₹1,300)";
+
       CONFIG.flavours.forEach(function (f) {
+        // Support both plain string (old config) and {name,tier} object (new config)
+        var name = (typeof f === "object") ? f.name : f;
+        var tier = (typeof f === "object") ? f.tier : null;
+
         const opt = document.createElement("option");
-        opt.value = f;
-        opt.textContent = f;
-        flavourSelect.appendChild(opt);
+        opt.value = name;
+        opt.textContent = name;
+
+        if (tier === "plain") {
+          plainGroup.appendChild(opt);
+        } else if (tier === "choc") {
+          chocGroup.appendChild(opt);
+        } else {
+          // tier === null → "Other" or ungrouped
+          flavourSelect.appendChild(opt);
+        }
       });
+
+      if (plainGroup.children.length) flavourSelect.appendChild(plainGroup);
+      if (chocGroup.children.length)  flavourSelect.appendChild(chocGroup);
     }
 
-    // Populate serving options dropdown
+    // ── Populate serving options dropdown
     const servingsSelect = document.getElementById("servings");
     if (servingsSelect && CONFIG.servingOptions && CONFIG.servingOptions.length) {
       CONFIG.servingOptions.forEach(function (s) {
@@ -578,7 +729,7 @@
       });
     }
 
-    // Populate delivery areas dropdown
+    // ── Populate delivery areas dropdown
     const deliverySelect = document.getElementById("delivery-area");
     if (deliverySelect && CONFIG.deliveryAreas && CONFIG.deliveryAreas.length) {
       CONFIG.deliveryAreas.forEach(function (a) {
@@ -589,25 +740,44 @@
       });
     }
 
-    // Pre-fill from query params (?occasion=... or ?cake=...)
+    // ── Reference image: local thumbnail preview (no upload)
+    const refImageInput = document.getElementById("ref-image");
+    const refThumbWrap  = document.getElementById("ref-thumb-wrap");
+    const refThumb      = document.getElementById("ref-thumb");
+
+    if (refImageInput && refThumbWrap && refThumb) {
+      refImageInput.addEventListener("change", function () {
+        const file = refImageInput.files && refImageInput.files[0];
+        if (file) {
+          // Revoke any previous object URL
+          if (refThumb._objUrl) {
+            URL.revokeObjectURL(refThumb._objUrl);
+          }
+          var url = URL.createObjectURL(file);
+          refThumb._objUrl = url;
+          refThumb.src = url;
+          refThumbWrap.hidden = false;
+        } else {
+          refThumbWrap.hidden = true;
+          refThumb.src = "";
+        }
+      });
+    }
+
+    // ── Pre-fill from query params (?occasion=... or ?cake=... handled by initDesignPicker)
     const params = new URLSearchParams(window.location.search);
     const occasionParam = params.get("occasion");
-    const cakeParam = params.get("cake");
     if (occasionParam && form.occasion && !form.occasion.value) {
       form.occasion.value = occasionParam;
     }
-    if (cakeParam && form["design-idea"] && !form["design-idea"].value) {
-      form["design-idea"].value = `Interested in: ${cakeParam}`;
-    }
 
-    // Date cut-off (48h + dailyCutoffHour IST)
-    const dateInput = document.getElementById("date-needed");
-    const cutoffNotice = document.getElementById("cutoff-notice");
+    // ── Date cut-off (soft 24h notice)
+    const dateInput      = document.getElementById("date-needed");
+    const cutoffNotice   = document.getElementById("cutoff-notice");
     const minDateDisplay = document.getElementById("min-date-display");
 
     if (dateInput) {
       const minDate = getMinOrderDate();
-      // Soft rule: any future date can be sent as an enquiry; under the usual lead time we only warn.
       dateInput.setAttribute("min", toDateInputValue(new Date()));
       if (minDateDisplay) {
         minDateDisplay.textContent = toDisplayDate(minDate);
@@ -617,7 +787,7 @@
         const chosen = new Date(dateInput.value + "T00:00:00");
         if (dateInput.value && chosen < minDate) {
           if (cutoffNotice) cutoffNotice.classList.add("visible");
-          dateInput.setCustomValidity(""); // do not block: Anjali checks feasibility on WhatsApp
+          dateInput.setCustomValidity("");
         } else {
           if (cutoffNotice) cutoffNotice.classList.remove("visible");
           dateInput.setCustomValidity("");
@@ -625,9 +795,9 @@
       });
     }
 
-    // Gift toggle
+    // ── Gift toggle
     const giftCheckbox = document.getElementById("is-gift");
-    const giftFields = document.getElementById("gift-fields");
+    const giftFields   = document.getElementById("gift-fields");
 
     if (giftCheckbox && giftFields) {
       giftCheckbox.addEventListener("change", function () {
@@ -642,7 +812,7 @@
       });
     }
 
-    // Form submit
+    // ── Form submit
     form.addEventListener("submit", function (e) {
       e.preventDefault();
 
@@ -657,30 +827,34 @@
         submitBtn.textContent = "Sending…";
       }
 
+      const hasRefImage = !!(refImageInput && refImageInput.files && refImageInput.files[0]);
+
       const data = {
-        occasion: form.occasion ? form.occasion.value : "",
-        dateNeeded: form["date-needed"] ? form["date-needed"].value : "",
-        servings: form.servings ? form.servings.value : "",
-        flavour: form.flavour ? form.flavour.value : "",
-        designIdea: form["design-idea"] ? form["design-idea"].value : "",
-        designPhotoUrl: form["design-photo-url"] ? form["design-photo-url"].value : "",
-        delivery: form["delivery-area"] ? form["delivery-area"].value : "",
-        isGift: giftCheckbox ? giftCheckbox.checked : false,
-        giftReceiverName: form["gift-receiver-name"] ? form["gift-receiver-name"].value : "",
+        occasion:          form.occasion          ? form.occasion.value          : "",
+        dateNeeded:        form["date-needed"]    ? form["date-needed"].value    : "",
+        servings:          form.servings          ? form.servings.value          : "",
+        flavour:           form.flavour           ? form.flavour.value           : "",
+        design:            form["design-selected"]? form["design-selected"].value: "",
+        designIdea:        form["design-idea"]    ? form["design-idea"].value    : "",
+        refLink:           form["ref-link"]       ? form["ref-link"].value       : "",
+        hasRefImage:       hasRefImage,
+        delivery:          form["delivery-area"]  ? form["delivery-area"].value  : "",
+        isGift:            giftCheckbox           ? giftCheckbox.checked         : false,
+        giftReceiverName:  form["gift-receiver-name"]  ? form["gift-receiver-name"].value  : "",
         giftReceiverPhone: form["gift-receiver-phone"] ? form["gift-receiver-phone"].value : "",
-        giftMessage: form["gift-message"] ? form["gift-message"].value : "",
-        customerName: form["customer-name"] ? form["customer-name"].value : "",
-        customerPhone: form["customer-phone"] ? form["customer-phone"].value : "",
-        submittedAt: new Date().toISOString(),
+        giftMessage:       form["gift-message"]   ? form["gift-message"].value   : "",
+        customerName:      form["customer-name"]  ? form["customer-name"].value  : "",
+        customerPhone:     form["customer-phone"] ? form["customer-phone"].value : "",
+        submittedAt:       new Date().toISOString(),
       };
 
       const scriptUrl = CONFIG.appsScriptUrl;
-      const postBody = JSON.stringify(data);
+      const postBody  = JSON.stringify(data);
 
       fetch(scriptUrl, {
-        method: "POST",
+        method:  "POST",
         headers: { "Content-Type": "text/plain" },
-        body: postBody,
+        body:    postBody,
       })
         .then(function (res) {
           if (!res.ok) throw new Error("Server error " + res.status);
@@ -717,26 +891,40 @@
 
   /**
    * Look up price from CONFIG.prices.tiers based on the servings selection and flavour.
+   * Uses the tier ('plain' or 'choc') defined in CONFIG.flavours to decide the price column.
    * Returns a number, or null if the price cannot be determined (tiered/bigger/other flavour).
    */
   function lookupPrice(servings, flavour) {
     if (!servings || !flavour) return null;
 
     var sLower = servings.toLowerCase();
-    var fLower = flavour.toLowerCase();
 
     // "Bigger or tiered" is unknown price
     if (sLower.indexOf("bigger") !== -1 || sLower.indexOf("tiered") !== -1 || sLower.indexOf("ask") !== -1) return null;
 
-    // "Other non-chocolate" or any flavour mentioning "other" → price unknown
-    if (fLower.indexOf("other") !== -1) return null;
+    // Find the tier from CONFIG.flavours
+    var tier = null;
+    if (CONFIG.flavours) {
+      for (var fi = 0; fi < CONFIG.flavours.length; fi++) {
+        var entry = CONFIG.flavours[fi];
+        var entryName = (typeof entry === "object") ? entry.name : entry;
+        var entryTier = (typeof entry === "object") ? entry.tier : null;
+        if (entryName === flavour) {
+          tier = entryTier;
+          break;
+        }
+      }
+    }
 
-    var isChocolate = fLower.indexOf("chocolate") !== -1;
-    var isHalfKg = sLower.indexOf("1/2") !== -1 || sLower.indexOf("0.5") !== -1;
-    var isOneKg  = !isHalfKg && (sLower.indexOf("1 kg") !== -1 || sLower.indexOf("1kg") !== -1 || /^1 kg/.test(sLower));
+    // null tier means "Other" → price unknown
+    if (tier === null) return null;
 
-    if (isHalfKg) return isChocolate ? 650 : 500;
-    if (isOneKg)  return isChocolate ? 1300 : 1000;
+    var isChoc    = (tier === "choc");
+    var isHalfKg  = sLower.indexOf("1/2") !== -1 || sLower.indexOf("0.5") !== -1;
+    var isOneKg   = !isHalfKg && (sLower.indexOf("1 kg") !== -1 || sLower.indexOf("1kg") !== -1 || /^1 kg/.test(sLower));
+
+    if (isHalfKg) return isChoc ? 650 : 500;
+    if (isOneKg)  return isChoc ? 1300 : 1000;
 
     return null;
   }
@@ -806,12 +994,19 @@
       "conf-date":       data.dateNeeded || "—",
       "conf-size":       data.servings || "—",
       "conf-flavour":    data.flavour || "—",
+      "conf-design":     data.design || "—",
       "conf-delivery":   data.delivery || "—",
     };
     Object.keys(summaryMap).forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.textContent = summaryMap[id];
     });
+
+    // Photo-attach note: show only when the customer picked a file
+    var photoNote = document.getElementById("conf-photo-note");
+    if (photoNote) {
+      photoNote.hidden = !data.hasRefImage;
+    }
 
     // Price rows
     var elPrice    = document.getElementById("conf-price");

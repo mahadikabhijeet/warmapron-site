@@ -141,7 +141,34 @@
       <!-- ── Order form ──────────────────────────────────────── -->
       <form id="order-form" class="form-card" novalidate aria-label="Order form">
 
-        <!-- SECTION 1: Cake details -->
+        <!-- SECTION 1: Choose a design -->
+        <fieldset class="form-section" id="section-design-picker">
+          <legend class="form-section__title">Choose a design</legend>
+          <p class="field--hint" style="margin-bottom:1rem;">
+            Tap a cake to select it. We can make it in your chosen flavour — usually with 24 hours' notice.
+            Photo cake, fondant cake, or bigger sizes? Price confirmed on WhatsApp.
+          </p>
+
+          <!-- Design picker grid (populated by app.js from CONFIG.catalog.ready48h) -->
+          <div class="design-picker"
+               role="radiogroup"
+               aria-labelledby="design-picker-legend"
+               id="design-picker-grid">
+            <span id="design-picker-legend" class="sr-only">Choose a cake design</span>
+            <!-- Cards injected by app.js -->
+          </div>
+
+          <!-- Large preview panel (shown when a card is selected) -->
+          <div class="design-preview" id="design-preview" aria-live="polite" aria-atomic="true" hidden>
+            <img id="design-preview-img" src="" alt="" />
+            <p id="design-preview-name" class="design-preview__name"></p>
+          </div>
+
+          <!-- Hidden input carries the selected design name into the form data -->
+          <input type="hidden" id="design-selected" name="design-selected" value="" />
+        </fieldset>
+
+        <!-- SECTION 2: Cake details -->
         <fieldset class="form-section">
           <legend class="form-section__title">Cake details</legend>
 
@@ -185,32 +212,51 @@
             <label for="flavour">Flavour <span aria-hidden="true" style="color:var(--terra-text)">*</span></label>
             <select id="flavour" name="flavour" required>
               <option value="">&mdash; Select &mdash;</option>
-              <!-- Options populated by app.js from CONFIG.flavours -->
+              <!-- Options populated by app.js from CONFIG.flavours (plain tier first, then choc) -->
             </select>
             <div class="field--hint">
-              Want a different flavour? Mention it in the design idea box below.
+              Plain flavours: ½ kg ₹500 / 1 kg ₹1,000. Chocolate flavours: ½ kg ₹650 / 1 kg ₹1,300.
+              Photo cake, fondant, or bigger sizes — price on enquiry.
             </div>
             <div class="field--error" id="err-flavour">Please select a flavour.</div>
           </div>
+        </fieldset>
 
-          <!-- Design idea -->
+        <!-- SECTION 3: Reference & customisation -->
+        <fieldset class="form-section" id="section-reference">
+          <legend class="form-section__title">Reference &amp; customisation</legend>
+          <p class="field--hint" style="margin-bottom:1rem;">
+            All optional. Share a reference image, a link, or describe what you'd like changed.
+          </p>
+
+          <!-- Reference image file input -->
           <div class="field">
-            <label for="design-idea">Design idea</label>
-            <textarea id="design-idea" name="design-idea"
-                      placeholder="Describe your vision — colours, theme, writing on the cake…"
-                      maxlength="500" rows="3"></textarea>
-            <div class="field--hint">Optional. We'll suggest options on WhatsApp if you're unsure.</div>
+            <label for="ref-image">Reference photo from your phone or computer</label>
+            <input type="file" id="ref-image" name="ref-image"
+                   accept="image/*" />
+            <div class="field--hint">Nothing is uploaded — the photo stays on your device. After you place the order, attach it in the WhatsApp chat that opens.</div>
+            <!-- Local thumbnail shown by app.js using URL.createObjectURL -->
+            <div class="ref-thumb-wrap" id="ref-thumb-wrap" hidden>
+              <img id="ref-thumb" src="" alt="Your reference photo preview" class="ref-thumb" />
+            </div>
           </div>
 
-          <!-- Design photo URL -->
+          <!-- Paste a link -->
           <div class="field">
-            <label for="design-photo-url">Design reference photo (link)</label>
-            <input type="url" id="design-photo-url" name="design-photo-url"
-                   placeholder="Paste a Google Drive / Google Photos link"
+            <label for="ref-link">Or paste a link (Instagram, Pinterest, anywhere)</label>
+            <input type="url" id="ref-link" name="ref-link"
+                   placeholder="https://www.pinterest.com/…"
                    autocomplete="off" />
-            <div class="field--hint">
-              Optional. Upload a reference image to Google Drive or Photos and paste the shareable link here.
-            </div>
+            <div class="field--hint">Optional.</div>
+          </div>
+
+          <!-- Design idea / customisation notes -->
+          <div class="field">
+            <label for="design-idea">What should we change? <span style="font-weight:400;color:var(--muted)">(colours, flowers, text, size, theme)</span></label>
+            <textarea id="design-idea" name="design-idea"
+                      placeholder="e.g. Blue and gold, roses on top, write 'Happy Birthday Priya', chocolate sponge…"
+                      maxlength="500" rows="3"></textarea>
+            <div class="field--hint">Optional. Tell us anything you'd like different from the design you picked.</div>
           </div>
         </fieldset>
 
@@ -327,8 +373,13 @@
             <dt>Date needed</dt><dd id="conf-date"></dd>
             <dt>Size</dt><dd id="conf-size"></dd>
             <dt>Flavour</dt><dd id="conf-flavour"></dd>
+            <dt>Design</dt><dd id="conf-design"></dd>
             <dt>Pickup / delivery</dt><dd id="conf-delivery"></dd>
           </dl>
+          <!-- Photo attach reminder — only shown when the customer selected a file -->
+          <p id="conf-photo-note" class="conf-photo-note" hidden>
+            📎 If you added a photo, please attach it in the WhatsApp chat that just opened.
+          </p>
         </div>
 
         <!-- Price breakdown (hidden when price is unknown) -->
