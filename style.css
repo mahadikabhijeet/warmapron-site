@@ -2472,3 +2472,12 @@ small {
 
 .site-header__logo{color:var(--terra-text);display:inline-flex;align-items:center;gap:.4rem}
 .site-header__mark{border-radius:8px}
+
+/* Customer comment */
+.loved__title { text-align: center; margin-bottom: 1.25rem; }
+.loved { display: grid; gap: 1.25rem; max-width: 760px; margin: 0 auto; padding: 1rem; background: var(--cream); border: 1px solid rgba(0,0,0,.08); border-radius: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+.loved__photo { width: 100%; height: auto; border-radius: 12px; }
+.loved__body { align-self: center; }
+.loved__quote { margin: 0 0 1rem; font-size: 1.2rem; line-height: 1.55; }
+.loved__from a { display: inline-flex; align-items: center; gap: .5rem; color: var(--terra-text); }
+@media (min-width: 640px) { .loved { grid-template-columns: 260px 1fr; align-items: center; } }
