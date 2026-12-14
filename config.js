@@ -181,8 +181,8 @@ const CONFIG = {
     // Specials — two-tier and themed cakes. No price label; enquiry only.
     specials: [
       { name: "Rasmalai Delight", tier: "premium", photo: "images/rasmalai.jpg" },
-      { name: "KitKat Ring", tier: "custom", photo: "images/kitkat-ring.jpg" },
-      { name: "KitKat Overload", tier: "custom", photo: "images/kitkat-overload.jpg" },
+      { name: "KitKat Ring", tier: "premium", price: { half: 900, full: 1600 }, photo: "images/kitkat-ring.jpg" },
+      { name: "KitKat Overload", tier: "premium", price: { half: 900, full: 1600 }, photo: "images/kitkat-overload.jpg" },
       { name: "Chocolate Drip Heart", tier: "simple", photo: "images/anniversary-heart.jpg" },
       { name: "Hearts Anniversary", tier: "custom", photo: "images/hearts-anniversary.jpg" },
       { name: "Doll Cake Coral", tier: "custom", photo: "images/doll-orange.jpg" },

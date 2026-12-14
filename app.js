@@ -444,6 +444,14 @@
     return null;
   }
 
+  /* Dearest first: own-priced showpieces, made-to-order, premium, then simple */
+  function priceAnchorOrder(list) {
+    var rank = function (i) { return i.price ? 0 : i.tier === "custom" ? 1 : i.tier === "premium" ? 2 : 3; };
+    return list.map(function (i, n) { return [rank(i), n, i]; })
+      .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })
+      .map(function (x) { return x[2]; });
+  }
+
   /* Design tier: 'simple' (plain cake, a few flowers / edge piping), 'premium', or 'custom' (made to order). */
   function findDesign(name) {
     var all = (CONFIG.catalog.ready48h || []).concat(CONFIG.catalog.specials || []);
@@ -466,6 +474,12 @@
   function lookupPriceDetails(servings, flavour, designName) {
     var design = findDesign(designName === undefined ? currentDesignName() : designName);
     var dTier = design ? design.tier : null;
+    // Designs with their own price (e.g. KitKat: premium base + the bars)
+    if (design && design.price) {
+      var w = getSizeWeight(servings);
+      var own = w === "half" || w === "full" ? design.price[w] : null;
+      return { price: own, marketPrice: null, discountPct: 0, tier: "premium", weight: w };
+    }
     if (dTier === "custom") {
       return { price: null, marketPrice: null, discountPct: 0, tier: "custom", weight: getSizeWeight(servings) };
     }
@@ -1067,7 +1081,8 @@
 
       // Only show a price label when explicitly provided (simple-tier items have 'From ₹500';
       // specials and enquiry-only items have no priceLabel and get no price line at all).
-      var label = item.tier === "custom" ? "Made to order"
+      var label = item.price ? "½ kg " + formatInr(item.price.half) + " · 1 kg " + formatInr(item.price.full)
+        : item.tier === "custom" ? "Made to order"
         : item.tier === "premium" ? "From " + formatInr(getOurTierPrice("premium", "half"))
         : item.tier === "simple" ? "From " + formatInr(getOurTierPrice("simple", "half"))
         : item.priceLabel;
@@ -1093,7 +1108,7 @@
     renderCatalogGrid("grid-custom-5day", CONFIG.catalog.custom5day);
 
     // Specials grid — hide the section if array is empty
-    var specials = CONFIG.catalog.specials;
+    var specials = priceAnchorOrder(CONFIG.catalog.specials);
     var specialsSection = document.getElementById("specials-section");
     if (!specials || !specials.length) {
       if (specialsSection) specialsSection.style.display = "none";
@@ -1182,7 +1197,7 @@
     const previewName = document.getElementById("design-preview-name");
 
     const items = (CONFIG.catalog && CONFIG.catalog.ready48h) ? CONFIG.catalog.ready48h : [];
-    const specials = (CONFIG.catalog && CONFIG.catalog.specials) ? CONFIG.catalog.specials : [];
+    const specials = priceAnchorOrder((CONFIG.catalog && CONFIG.catalog.specials) || []);
     const ownIdea = { name: "My own idea / reference", photo: null, filterTier: "custom" };
     const allItems = items.concat(specials).concat([ownIdea]);
 
