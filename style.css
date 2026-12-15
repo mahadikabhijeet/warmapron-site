@@ -2481,3 +2481,11 @@ small {
 .loved__quote { margin: 0 0 1rem; font-size: 1.2rem; line-height: 1.55; }
 .loved__from a { display: inline-flex; align-items: center; gap: .5rem; color: var(--terra-text); }
 @media (min-width: 640px) { .loved { grid-template-columns: 260px 1fr; align-items: center; } }
+
+/* Hero rotation */
+.hero__cake img { transition: opacity .25s ease; }
+.hero__dots { display: flex; justify-content: center; gap: .45rem; margin-top: .6rem; }
+.hero__dot { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: #c9d1cb; cursor: pointer; }
+.hero__dot.is-on { background: #B3262F; }
+.hero__dot::after { content: ""; position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+.hero__dot { position: relative; }

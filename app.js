@@ -2133,3 +2133,45 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   hero.appendChild(layer);
 })();
+
+
+/* Hero shows our work: photos rotate by themselves, tap a dot to pick one; stops once the visitor touches the cake picker */
+(function () {
+  var img = document.getElementById("hero-cake-img");
+  var name = document.getElementById("hero-cake-name");
+  var btn = document.getElementById("hero-order-btn");
+  var fig = img && img.closest(".hero__cake");
+  if (!img || !fig || typeof CONFIG === "undefined" || !CONFIG.catalog) return;
+  var pool = [{ name: "Pineapple Cake", photo: "images/pineapple.jpg" }].concat(CONFIG.catalog.specials || [])
+    .filter(function (c) { return c.photo; });
+  var seen = {}; pool = pool.filter(function (c) { if (seen[c.photo]) return false; seen[c.photo] = 1; return true; }).slice(0, 8);
+  if (pool.length < 2) return;
+  var i = 0, timer = null, stopped = false;
+  var dots = document.createElement("div"); dots.className = "hero__dots";
+  pool.forEach(function (c, n) {
+    var d = document.createElement("button"); d.type = "button"; d.className = "hero__dot";
+    d.setAttribute("aria-label", "Show " + c.name);
+    d.addEventListener("click", function () { stop(); show(n); });
+    dots.appendChild(d);
+  });
+  fig.appendChild(dots);
+  function show(n) {
+    i = n; var c = pool[n];
+    img.style.opacity = 0;
+    setTimeout(function () {
+      img.src = c.photo; img.alt = c.name + " by Warm Apron, Warje, Pune";
+      if (name) name.textContent = c.name;
+      if (btn) btn.href = "order.html?cake=" + encodeURIComponent(c.name);
+      img.style.opacity = 1;
+    }, 180);
+    [].forEach.call(dots.children, function (d, k) { d.classList.toggle("is-on", k === n); });
+    var nx = new Image(); nx.src = pool[(n + 1) % pool.length].photo;
+  }
+  function stop() { stopped = true; clearInterval(timer); }
+  show(0);
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) timer = setInterval(function () { if (!stopped) show((i + 1) % pool.length); }, 3200);
+  var picker = document.getElementById("cake-selector");
+  if (picker) picker.addEventListener("click", stop);
+  fig.addEventListener("touchstart", function () { clearInterval(timer); }, { passive: true });
+})();
