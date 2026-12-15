@@ -1125,7 +1125,7 @@
     function renderSpecials() {
       var filtered = activeTier === "all"
         ? specials
-        : specials.filter(function (item) { return item.tier === activeTier; });
+        : specials.filter(function (item) { return item.tier === activeTier || item.group === activeTier; });
       var visible = expanded ? filtered : filtered.slice(0, SPECIALS_LIMIT);
       renderCatalogGrid("grid-specials", visible);
       if (moreWrap) {
@@ -1245,7 +1245,7 @@
     function applyPickerFilter(tier) {
       var cards = Array.from(grid.querySelectorAll(".design-card"));
       cards.forEach(function (c) {
-        var matches = tier === "all" || c.dataset.tier === tier;
+        var matches = tier === "all" || c.dataset.tier === tier || c.dataset.group === tier;
         c.hidden = !matches;
       });
       var visibleCards = cards.filter(function (c) { return !c.hidden; });
@@ -1266,6 +1266,7 @@
       const card = document.createElement("div");
       card.className = "design-card";
       card.dataset.tier = item.filterTier || item.tier || "all";
+      if (item.group) card.dataset.group = item.group;
       card.setAttribute("role", "radio");
       card.setAttribute("aria-checked", "false");
       card.setAttribute("tabindex", idx === 0 ? "0" : "-1");
