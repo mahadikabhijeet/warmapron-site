@@ -181,7 +181,6 @@ const CONFIG = {
     // Specials — two-tier and themed cakes. No price label; enquiry only.
     specials: [
       { name: "Rasmalai Delight", tier: "premium", photo: "images/rasmalai.jpg" },
-      { name: "Dutch Chocolate Drip", tier: "premium", defaultFlavour: "Dutch Chocolate", photo: "images/dutch-chocolate.jpg" },
       { name: "KitKat Ring", tier: "premium", price: { half: 900, full: 1600 }, photo: "images/kitkat-ring.jpg" },
       { name: "KitKat Overload", tier: "premium", price: { half: 900, full: 1600 }, photo: "images/kitkat-overload.jpg" },
       { name: "Chocolate Drip Heart", tier: "simple", photo: "images/anniversary-heart.jpg" },
@@ -193,6 +192,10 @@ const CONFIG = {
       { name: "Cream Petal", tier: "premium", photo: "images/cream-petal.jpg" },
       { name: "Blueberry Glaze", tier: "simple", photo: "images/blueberry-glaze.jpg" },
       { name: "Unicorn Two-Tier", tier: "custom", photo: "images/unicorn-two-tier.jpg" },
+      { name: "Chocolate Spike Cake", tier: "premium", photo: "images/chocolate-spike.jpg" },
+      { name: "Mocha Cream Cake", tier: "premium", photo: "images/mocha-cream.jpg" },
+      { name: "Chocolate Lattice Cake", tier: "premium", photo: "images/chocolate-lattice.jpg" },
+      { name: "Rose Chocolate Glaze", tier: "premium", photo: "images/rose-chocolate-glaze.jpg" },
       { name: "Photo Cake", tier: "custom", photo: "images/photo-cake.jpg" },
       { name: "BLACKPINK Tall Cake", tier: "custom", photo: "images/blackpink-tall-cake.jpg" },
       { name: "Red Drip Two-Tier", tier: "custom", photo: "images/red-drip-two-tier.jpg" },
