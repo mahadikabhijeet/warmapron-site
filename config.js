@@ -181,6 +181,7 @@ const CONFIG = {
     // Specials — two-tier and themed cakes. No price label; enquiry only.
     specials: [
       { name: "Rasmalai Delight", tier: "premium", photo: "images/rasmalai.jpg" },
+      { name: "Dutch Chocolate Drip", tier: "premium", defaultFlavour: "Dutch Chocolate", photo: "images/dutch-chocolate.jpg" },
       { name: "KitKat Ring", tier: "premium", price: { half: 900, full: 1600 }, photo: "images/kitkat-ring.jpg" },
       { name: "KitKat Overload", tier: "premium", price: { half: 900, full: 1600 }, photo: "images/kitkat-overload.jpg" },
       { name: "Chocolate Drip Heart", tier: "simple", photo: "images/anniversary-heart.jpg" },
